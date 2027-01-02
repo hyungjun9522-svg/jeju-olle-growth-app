@@ -6232,6 +6232,7 @@ function recordWithMime(stream, mime, plan, S, hasAudio, opts){
     var lastTick = performance.now();
     var startedWall = performance.now();
     var frames = 0, drawErrCount = 0;
+    var stopRequested = false;
 
     function settle(fn, val){
       if(done) return;
@@ -6242,6 +6243,13 @@ function recordWithMime(stream, mime, plan, S, hasAudio, opts){
       try{ rec.ondataavailable = null; rec.onerror = null; rec.onstop = null; }catch(e){}
       fn(val);
     }
+    /* v4.3.3: 우리가 직접 멈출 때만 stopRequested=true. 브라우저·기기가 임의로 녹화를 멈춘 경우(onstop)는 성공으로 치지 않는다 */
+    function requestStop(){
+      if(done) return;
+      if(rec.state === 'inactive') return;   /* 이미 브라우저가 멈춘 상태 → 우리가 멈춘 것으로 기록하지 않는다 */
+      stopRequested = true;
+      try{ rec.stop(); }catch(e){}
+    }
 
     rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
     rec.onerror = function(){ settle(reject, new Error('recorder-error')); };
@@ -6251,11 +6259,17 @@ function recordWithMime(stream, mime, plan, S, hasAudio, opts){
         settle(reject, ce); return;
       }
       if(renderState.abortError){ settle(reject, renderState.abortError); return; }
+      /* v4.3.3: 계획한 끝(t >= plan.total)에 우리가 멈춘 게 아니라면 = 녹화가 중간에 끊긴 것(화면 꺼짐·오디오 세션 끊김·기기 문제)
+         → 3초짜리 파일이 "성공"으로 넘어가 카톡에 전달되던 문제를 차단한다 */
+      if(!stopRequested){
+        settle(reject, new Error('recorder-stopped-early')); return;
+      }
       settle(resolve, { blob: new Blob(chunks, { type: mime.split(';')[0] }), elapsedMs: performance.now() - startedWall, frames: frames, drawErrors: drawErrCount, mime: mime });
     };
 
     var startInfo = null;
-    try{ rec.start(500); }catch(err){ settle(reject, err); return; }
+    /* v4.3.3: 타임슬라이스(rec.start(500)) 제거 → 한 번에 이어지는 단일 MP4/WebM으로 녹화 (조각 MP4·중간 플러시 문제 방지) */
+    try{ rec.start(); }catch(err){ settle(reject, err); return; }
     if(opts && opts.onStarted){ try{ startInfo = opts.onStarted(); }catch(e){} }
 
     /* 화면이 꺼지거나 다른 앱으로 가면 requestAnimationFrame이 멈춰 정지 화면이 녹화되므로, 감시하다가 중단한다 */
@@ -6264,7 +6278,7 @@ function recordWithMime(stream, mime, plan, S, hasAudio, opts){
       var stuck = document.hidden || (performance.now() - lastTick > 3500);
       if(stuck && rec.state !== 'inactive'){
         renderState.abortError = abortError(document.hidden ? 'hidden' : 'stalled');
-        try{ rec.stop(); }catch(e){}
+        requestStop();
       }
     }, 500);
 
@@ -6276,7 +6290,7 @@ function recordWithMime(stream, mime, plan, S, hasAudio, opts){
       lastTick = performance.now();
       if(renderState.cancelled || renderState.videoFail || renderState.abortError){
         if(renderState.videoFail && !renderState.abortError) renderState.abortError = abortError('video-play-failed');
-        try{ if(rec.state !== 'inactive') rec.stop(); }catch(e){}
+        requestStop();
         return;
       }
       var t = now - t0;
@@ -6286,13 +6300,13 @@ function recordWithMime(stream, mime, plan, S, hasAudio, opts){
         setProgress(100);
         /* v4.3: 마무리(엔딩) 프레임이 느린 휴대폰에서도 인코더에 담기도록 잠깐 더 그려 두고 멈춘다 */
         stopTimer = setTimeout(function(){
-          try{ if(rec.state !== 'inactive') rec.stop(); }catch(e){}
+          requestStop();
         }, 420);
         return;
       }
       try{ syncVideos(plan, t); }catch(e){}
-      try{ drawFrame(plan, S, t); }catch(e){ drawErrCount++; }
-      frames++;
+      /* v4.3.3: 그리기에 성공한 프레임만 센다 (그리기 예외가 나면 프레임 수가 줄어 low-frames로 잡힌다) */
+      try{ drawFrame(plan, S, t); frames++; }catch(e){ drawErrCount++; }
       var pct = Math.floor((t / plan.total) * 100);
       if(pct !== lastPct){ lastPct = pct; setProgress(pct); }
       rafId = requestAnimationFrame(frame);
@@ -6336,6 +6350,12 @@ function friendlyError(err){
   if(m === 'video-play-failed') return '원본 영상을 재생하지 못했어요. 아이폰은 ‘저전력 모드’를 끄고, 화면을 켠 채로 다시 눌러 주세요.';
   if(m === 'decode') return '원본 영상을 열 수 없어요. 아이폰에서 찍은 영상이라면 설정 > 카메라 > 포맷을 ‘높은 호환성’으로 바꿔 다시 찍어 보세요. 다른 영상을 골라도 괜찮아요.';
   if(m === 'nodur') return '영상 정보를 아직 다 읽지 못했어요. 잠시 뒤에 다시 눌러 주세요.';
+  /* v4.3.3 · 녹화 조기 종료·파일 검증 실패 안내 */
+  if(m === 'recorder-stopped-early') return '녹화가 중간에 멈췄어요(화면이 꺼지거나 다른 앱으로 가면 멈출 수 있어요). 화면을 켠 채로 다시 만들어 주세요.';
+  if(m === 'verify-short') return '만들어진 영상이 너무 짧거나 일부만 저장됐어요. 화면을 켠 채로 한 번 더 만들어 주세요.';
+  if(m === 'verify-blank') return '만들어진 영상이 검은 화면으로 나왔어요. 한 번 더 만들어 주세요.';
+  if(m === 'verify-frozen') return '만들어진 영상이 한 장면에서 멈춰 있어요. 한 번 더 만들어 주세요.';
+  if(m === 'verify-duration' || m === 'verify-decode' || m === 'verify-timeout' || m === 'verify-fail') return '만들어진 영상을 확인하지 못했어요. 한 번 더 만들어 주세요.';
   if(n === 'NotSupportedError') return '이 기기에서는 영상 저장 형식을 지원하지 않아요. 크롬이나 사파리 최신 버전에서 다시 눌러 주세요.';
   if(n === 'QuotaExceededError' || n === 'NS_ERROR_DOM_QUOTA_REACHED') return '기기 저장 공간이 부족해요. 필요 없는 파일을 조금 지우고 다시 눌러 주세요.';
   if(n === 'SecurityError') return '브라우저가 영상 만들기를 막았어요. 화면을 한 번 누른 뒤 다시 시도해 주세요.';
@@ -6492,6 +6512,12 @@ function makeVideo(opts){
       return;
     }
     var plan = computePlan(sample);
+    /* v4.3.3: 원본 길이를 못 읽어 3초짜리 빈 영상이 만들어지는 것을 막는다 (정상 최소 4초 이상) */
+    if(!sample && plan.total < 4000){
+      resetRenderUI();
+      showError('영상 길이를 제대로 읽지 못했어요. 원본 영상을 다시 골라 주시거나 잠시 뒤에 한 번 더 눌러 주세요.');
+      return;
+    }
     if(plan.total > 150000){
       resetRenderUI();
       toast(isPhotoMode() ? '영상이 너무 길어요(2분이 넘어요). 사진을 조금 줄여 주세요.' : '영상이 너무 길어요(2분이 넘어요). 아래에서 ‘최대 10초’를 골라 주세요.', 3600);
@@ -6502,6 +6528,273 @@ function makeVideo(opts){
   }).catch(function(){
     resetRenderUI();
     showError('영상을 준비하는 중에 문제가 생겼어요. 다시 한 번 눌러 주세요.');
+  });
+}
+
+
+/* ========================================================
+   v4.3.3 · 녹화 파일 검증 + MP4 길이 헤더 보정
+   - 실기기 증상: "보내기를 누르면 0:03짜리 검은 화면/빈 3D 격자 영상만 전달됨"
+   - 원인: ① 녹화가 중간에 끊기거나(브라우저·기기가 임의로 stop) ② 1080p→720p 폴백/타임슬라이스 조각 MP4에서
+     실제 파일 길이·내용을 확인하지 않고 "성공"으로 처리해 그대로 공유됐다.
+   - 해결: 녹화 직후 실제 blob을 <video>로 열어 길이(0.5초 미만·계획 대비 20% 이상 짧음)와
+     내용(검은 화면·정지 화면)을 재고, 문제가 있으면 성공으로 치지 않는다.
+   - 크롬이 만든 조각 MP4(fMP4)는 moov의 mvhd/tkhd/mdhd duration이 0이라 일부 플레이어(카톡·갤러리)가
+     총 길이를 못 읽는다 → 실제 길이로 비어 있는 duration만 채워 넣는다(박스 크기 불변 → 오프셋 그대로).
+======================================================== */
+function baseMimeOf(mime){
+  var m = String(mime || '').toLowerCase();
+  if(m.indexOf('mp4') >= 0) return 'video/mp4';
+  if(m.indexOf('webm') >= 0) return 'video/webm';
+  return 'video/mp4';
+}
+function patchMp4Duration(buf, durMs){
+  var out = { patched: 0 };
+  try{
+    var dv = new DataView(buf);
+    var len = buf.byteLength;
+    function u32(o){ return dv.getUint32(o); }
+    function u64(o){ return dv.getUint32(o) * 4294967296 + dv.getUint32(o + 4); }
+    function t4(s){ return ((s.charCodeAt(0) << 24) | (s.charCodeAt(1) << 16) | (s.charCodeAt(2) << 8) | s.charCodeAt(3)) >>> 0; }
+    var T = { moov:t4('moov'), mvhd:t4('mvhd'), trak:t4('trak'), tkhd:t4('tkhd'), mdia:t4('mdia'), mdhd:t4('mdhd'), mvex:t4('mvex'), mehd:t4('mehd') };
+    function boxAt(o, end){
+      if(o + 8 > end) return null;
+      var sz = u32(o), hs = 8;
+      if(sz === 1){ if(o + 16 > end) return null; sz = u64(o + 8); hs = 16; }
+      else if(sz === 0){ sz = end - o; }
+      if(sz < hs || o + sz > end) return null;
+      return { off:o, size:sz, hdr:hs, type:u32(o + 4), body:o + hs, end:o + sz };
+    }
+    var o = 0, moov = null;
+    while(o + 8 <= len){
+      var b = boxAt(o, len);
+      if(!b) break;
+      if(b.type === T.moov){ moov = b; break; }
+      o += b.size;
+    }
+    if(!moov){ out.reason = 'no-moov'; return out; }
+    var cv = boxAt(moov.body, moov.end);
+    var movieTs = 0, movieDur = 0, mvOff = 0, mvV = 0;
+    while(cv){
+      if(cv.type === T.mvhd){
+        mvV = dv.getUint8(cv.body);
+        var tsOff = cv.body + 4 + (mvV === 1 ? 16 : 8);
+        movieTs = u32(tsOff);
+        movieDur = (mvV === 1) ? u64(tsOff + 4) : u32(tsOff + 4);
+        mvOff = tsOff + 4;
+        break;
+      }
+      cv = boxAt(cv.end, moov.end);
+    }
+    if(!movieTs){ out.reason = 'no-timescale'; return out; }
+    out.movieTs = movieTs; out.movieDurBefore = movieDur;
+    var newMovieDur = Math.max(1, Math.round(durMs / 1000 * movieTs));
+    function writeDur(off, v, dur){
+      if(v === 1){ dv.setUint32(off, Math.floor(dur / 4294967296)); dv.setUint32(off + 4, dur >>> 0); }
+      else dv.setUint32(off, Math.min(dur, 4294967295));
+    }
+    /* 0이거나 실제 길이의 절반보다 작은 자리표시자 값이면 실제 길이로 채운다 (크롬 fMP4는 timeslice 시 0/작은 값으로 쓴다) */
+    if(movieDur === 0 || movieDur < newMovieDur * 0.5){ writeDur(mvOff, mvV, newMovieDur); out.patched++; out.mvhd = newMovieDur; }
+    /* trak → tkhd(무비 타임스케일) / mdia → mdhd(트랙 타임스케일) */
+    var o2 = moov.body, guard = 0;
+    while(o2 + 8 <= moov.end && guard++ < 64){
+      var tb = boxAt(o2, moov.end);
+      if(!tb) break;
+      if(tb.type === T.trak){
+        var c = boxAt(tb.body, tb.end);
+        while(c && guard++ < 256){
+          if(c.type === T.tkhd){
+            var tv = dv.getUint8(c.body);
+            var tOff = c.body + 4 + (tv === 1 ? 24 : 16);
+            var tDur = (tv === 1) ? u64(tOff) : u32(tOff);
+            if(tDur === 0 || tDur < newMovieDur * 0.5){ writeDur(tOff, tv, newMovieDur); out.patched++; }
+          } else if(c.type === T.mdia){
+            var m = boxAt(c.body, c.end);
+            while(m && guard++ < 256){
+              if(m.type === T.mdhd){
+                var mvv = dv.getUint8(m.body);
+                var mTsOff = m.body + 4 + (mvv === 1 ? 16 : 8);
+                var mTs = u32(mTsOff), mDurOff = mTsOff + 4;
+                var mDur = (mvv === 1) ? u64(mDurOff) : u32(mDurOff);
+                /* 크롬 fMP4는 mdhd duration을 무비 타임스케일(ms) 값으로 잘못 써 두기도 한다 → 타임스케일 기준으로 맞춘다 */
+                if(mTs){ var newMdhd = Math.max(1, Math.round(durMs / 1000 * mTs)); if(mDur === 0 || mDur < newMdhd * 0.5){ writeDur(mDurOff, mvv, newMdhd); out.patched++; } }
+                break;
+              }
+              m = boxAt(m.end, c.end);
+            }
+          }
+          c = boxAt(c.end, tb.end);
+        }
+      } else if(tb.type === T.mvex){
+        var eb = boxAt(tb.body, tb.end);
+        while(eb && guard++ < 64){
+          if(eb.type === T.mehd){
+            var ev = dv.getUint8(eb.body);
+            var eOff = eb.body + 4;
+            var eDur = (ev === 1) ? u64(eOff) : u32(eOff);
+            if(eDur === 0){ writeDur(eOff, ev, newMovieDur); out.patched++; }
+            break;
+          }
+          eb = boxAt(eb.end, tb.end);
+        }
+      }
+      o2 += tb.size;
+    }
+    return out;
+  }catch(e){ out.err = String((e && e.message) || e); return out; }
+}
+function seekToTime(v, t, ms){
+  return new Promise(function(res){
+    var settled = false, tm = 0;
+    function fin(ok){
+      if(settled) return; settled = true;
+      try{ v.removeEventListener('seeked', onS); }catch(e){}
+      if(tm) clearTimeout(tm);
+      res(ok);
+    }
+    function onS(){ fin(true); }
+    try{ v.addEventListener('seeked', onS); }catch(e){ fin(false); return; }
+    tm = setTimeout(function(){ fin(false); }, ms || 700);
+    try{ v.currentTime = t; }catch(e){ fin(false); }
+  });
+}
+function readBlobArrayBuffer(b){
+  return new Promise(function(res){
+    try{
+      if(b && b.arrayBuffer){ b.arrayBuffer().then(function(ab){ res(ab); }, function(){ res(null); }); return; }
+    }catch(e){}
+    try{
+      var fr = new FileReader();
+      fr.onload = function(){ res(fr.result); };
+      fr.onerror = function(){ res(null); };
+      fr.readAsArrayBuffer(b);
+    }catch(e){ res(null); }
+  });
+}
+function verifyRecordedVideo(blob, mime, plan){
+  return new Promise(function(resolve){
+    var st = { ok:false, reason:'verify-fail', durMs:0, expectedMs:(plan && plan.total) ? plan.total : 0, w:0, h:0, contentChecked:false, means:[], maxDiff:0, patched:0, probe:'' };
+    var settled = false, url = '', v = null, tm = 0;
+    function finish(){
+      if(settled) return; settled = true;
+      if(tm){ clearTimeout(tm); tm = 0; }
+      try{ if(v){ v.pause(); v.removeAttribute('src'); v.load(); } }catch(e){}
+      try{ if(v && v.parentNode) v.parentNode.removeChild(v); }catch(e){}
+      try{ if(url) URL.revokeObjectURL(url); }catch(e){}
+      resolve(st);
+    }
+    function fail(reason){ st.reason = reason; st.ok = false; finish(); }
+    function arm(ms, why){ if(tm) clearTimeout(tm); tm = setTimeout(function(){ if(!settled) fail(why || 'verify-timeout'); }, ms); }
+    if(!blob || !blob.size){ st.reason = 'empty-recording'; finish(); return; }
+    try{ url = URL.createObjectURL(blob); }catch(e){ st.reason = 'verify-fail'; finish(); return; }
+    try{
+      v = document.createElement('video');
+      v.muted = true; v.defaultMuted = true; v.playsInline = true;
+      v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+      v.preload = 'auto';
+      v.style.cssText = 'position:fixed; left:-9999px; top:0; width:2px; height:2px; opacity:0; pointer-events:none;';
+      document.body.appendChild(v);
+    }catch(e){ st.reason = 'verify-fail'; finish(); return; }
+    v.addEventListener('loadedmetadata', function(){ if(settled) return; afterMeta(); }, { once:true });
+    v.addEventListener('error', function(){ if(!settled) fail('verify-decode'); }, { once:true });
+    arm(5000, 'verify-timeout');
+    try{ v.src = url; v.load(); }catch(e){ fail('verify-fail'); return; }
+
+    function afterMeta(){
+      if(settled) return;
+      st.w = v.videoWidth || 0; st.h = v.videoHeight || 0;
+      var d = v.duration;
+      if(!(isFinite(d) && d > 0)){
+        /* 길이가 Infinity/NaN(WebM·일부 MP4)이면 끝으로 감아 실제 길이를 다시 읽는다 */
+        st.probe = 'seek-end';
+        arm(3000, 'verify-duration');
+        seekToTime(v, 1e101, 1500).then(function(){
+          if(settled) return;
+          var d2 = v.duration;
+          if(isFinite(d2) && d2 > 0) afterDur(d2); else fail('verify-duration');
+        });
+        return;
+      }
+      afterDur(d);
+    }
+    function afterDur(d){
+      if(settled) return;
+      var durMs = Math.round(d * 1000);
+      st.durMs = durMs;
+      /* 1) 길이 검증: 0.5초 미만 또는 계획 길이의 80% 미만이면 잘린 녹화 → 실패 */
+      if(!(durMs >= 500)){ fail('verify-short'); return; }
+      if(st.expectedMs && durMs < st.expectedMs * 0.8){ fail('verify-short'); return; }
+      /* 2) MP4(fMP4) 길이 헤더 보정 */
+      var baseType = baseMimeOf(mime || blob.type);
+      if(baseType === 'video/mp4'){
+        arm(4000, 'verify-timeout');
+        readBlobArrayBuffer(blob).then(function(buf){
+          if(settled) return;
+          if(buf){
+            var pk = patchMp4Duration(buf, durMs);
+            st.patched = pk.patched || 0;
+            st.movieDurBefore = (pk.movieDurBefore != null) ? pk.movieDurBefore : null;
+            if(pk.patched > 0){ try{ st.blob = new Blob([buf], { type: 'video/mp4' }); }catch(e){} }
+          }
+          contentCheck(durMs);
+        }, function(){ if(!settled) contentCheck(durMs); });
+      } else {
+        contentCheck(durMs);
+      }
+    }
+    function contentCheck(durMs){
+      if(settled) return;
+      var dSec = durMs / 1000;
+      if(dSec < 1.2){ st.reason = ''; st.ok = true; st.contentChecked = false; finish(); return; }
+      /* 3) 내용 검증: 28%·55%·82% 지점 3장면을 36×64로 그려 밝기와 장면 변화를 잰다 */
+      var fr = [0.28, 0.55, 0.82];
+      var c = document.createElement('canvas'); c.width = 36; c.height = 64;
+      var g = c.getContext('2d', { willReadFrequently:true });
+      var grays = [], i = 0;
+      function next(){
+        if(settled) return;
+        if(i >= fr.length){ calc(); return; }
+        var t = Math.max(0.05, Math.min(dSec - 0.12, dSec * fr[i]));
+        arm(4000, 'verify-timeout');
+        seekToTime(v, t, 900).then(function(ok){
+          if(settled) return;
+          if(ok){
+            try{
+              g.drawImage(v, 0, 0, 36, 64);
+              var px = g.getImageData(0, 0, 36, 64).data;
+              var gr = new Float32Array(36 * 64), sum = 0;
+              for(var k = 0, j = 0; k < px.length; k += 4, j++){
+                var y = px[k] * 0.299 + px[k + 1] * 0.587 + px[k + 2] * 0.114;
+                gr[j] = y; sum += y;
+              }
+              grays.push({ mean: sum / (36 * 64), g: gr });
+            }catch(e){}
+          }
+          i++; next();
+        });
+      }
+      function calc(){
+        if(settled) return;
+        if(grays.length < 2){ st.ok = true; st.contentChecked = false; finish(); return; }
+        st.contentChecked = true;
+        var means = grays.map(function(x){ return Math.round(x.mean * 10) / 10; });
+        st.means = means;
+        var maxMean = Math.max.apply(null, means);
+        var maxDiff = 0;
+        for(var a = 0; a < grays.length; a++){
+          for(var b2 = a + 1; b2 < grays.length; b2++){
+            var s = 0, ga = grays[a].g, gb = grays[b2].g;
+            for(var q = 0; q < ga.length; q++) s += Math.abs(ga[q] - gb[q]);
+            maxDiff = Math.max(maxDiff, s / ga.length);
+          }
+        }
+        st.maxDiff = Math.round(maxDiff * 10) / 10;
+        if(maxMean < 8){ fail('verify-blank'); return; }
+        if(maxDiff < 1.2){ fail('verify-frozen'); return; }
+        st.reason = ''; st.ok = true; finish();
+      }
+      next();
+    }
   });
 }
 
@@ -6539,6 +6832,9 @@ function profileAttempt(prof, plan0, S, mimes, audio){
     }
     var hasAudio = stream.getAudioTracks().length > 0;
     var outcome = null, lastErr = null, profileBad = null, hardFail = null;
+    var vfailCount = 0;
+    /* v4.3.3: 녹화가 끊기거나 빈 파일이 나오는 문제는 코덱/용기에 따라 될 수도 있어 MIME 2개까지 더 시도한다 */
+    var REC_PB = { 'recorder-stopped-early':1, 'verify-short':1, 'verify-blank':1, 'verify-frozen':1, 'verify-duration':1, 'verify-decode':1, 'verify-timeout':1, 'verify-fail':1 };
     var seq = Promise.resolve();
     mimes.forEach(function(mime){
       seq = seq.then(function(){
@@ -6549,17 +6845,28 @@ function profileAttempt(prof, plan0, S, mimes, audio){
           return null;
         } }).then(function(res){
           var bad = outcomeProblem(res, p2, prof);
-          if(!bad){
-            outcome = { blob: res.blob, mime: mime, hasAudio: hasAudio, elapsedMs: res.elapsedMs, frames: res.frames, observed: observed };
-          } else {
+          if(bad){
             lastErr = new Error(bad);
             /* 프레임 부족·너무 작은 FHD는 다른 MIME으로도 같은 결과이므로 남은 MIME을 건너뛰고 바로 다음 화질로 */
             if(bad === 'low-frames' || bad === 'too-small-fhd') profileBad = lastErr;
+            return null;
           }
+          /* v4.3.3: 실제로 녹화된 파일을 <video>로 열어 길이·내용을 검증한다 (3초 검은 영상·빈 격자 영상 차단) */
+          return verifyRecordedVideo(res.blob, mime, p2).then(function(vr){
+            if(vr && vr.ok){
+              outcome = { blob: vr.blob || res.blob, mime: mime, hasAudio: hasAudio, elapsedMs: res.elapsedMs, frames: res.frames, observed: observed, verify: vr };
+            } else {
+              var why = (vr && vr.reason) || 'verify-fail';
+              lastErr = new Error(why);
+              vfailCount++;
+              if(vfailCount >= 2) profileBad = lastErr;
+            }
+          });
         }).catch(function(err){
           lastErr = err;
           /* 취소·화면 숨김·재생 실패는 여기서 reject를 밖으로 던지지 않고 기록만 해 둔다 (P0: 영구 정지 방지) */
           if(err && (err.cancelled || err.abort)) hardFail = err;
+          else if(err && REC_PB[err.message]){ vfailCount++; if(vfailCount >= 2) profileBad = err; }
         });
       });
     });
@@ -6599,12 +6906,15 @@ function runRender(sample, plan, mimes){
   if(state.quality !== '720') profiles.push(V4.PROFILES[0]);
   profiles.push(V4.PROFILES[1]);
 
+  var lastProfileFail = null;
   function tryProfile(i){
-    if(i >= profiles.length) return Promise.resolve({ ok:false, retry:false, err: new Error('no-outcome') });
+    /* v4.3.3: 마지막 화질까지 실패하면 'no-outcome' 대신 실제 원인(recorder-stopped-early·verify-short 등)을 그대로 보여 준다 */
+    if(i >= profiles.length) return Promise.resolve(lastProfileFail || { ok:false, retry:false, err: new Error('no-outcome') });
     var prof = profiles[i];
     return profileAttempt(prof, plan, S, mimes, audio).then(function(r){
       window.__v4Attempts.push({ profile: prof.key, ok: !!r.ok, err: r.err ? (r.err.message || String(r.err)) : '' });
       if(r.ok) return r;
+      if(r.err) lastProfileFail = r.err ? r : { ok:false, err: r.err };
       if(r.err && r.err.cancelled) return r;
       if(!r.retry || renderState.abortError) return r.err ? r : { ok:false, err: r.err };
       return tryProfile(i + 1);
@@ -6669,7 +6979,12 @@ function runRender(sample, plan, mimes){
     var prof = win.prof;
     var winPlan = win.plan;
     var blob = outcome.blob;
-    var ext = /mp4/i.test(outcome.mime) ? 'mp4' : 'webm';
+    /* v4.3.3: MIME과 확장자를 실제 파일 형식과 100% 일치시킨다 (카톡이 파일 형식을 오판하지 않게) */
+    var baseType = baseMimeOf(outcome.mime || (blob && blob.type) || '');
+    var ext = (baseType === 'video/webm') ? 'webm' : 'mp4';
+    try{ if(blob && blob.type !== baseType){ blob = new Blob([blob], { type: baseType }); } }catch(e){}
+    var verifyInfo = outcome.verify || null;
+    var verifyDurSec = (verifyInfo && verifyInfo.durMs) ? (verifyInfo.durMs / 1000) : 0;
     if(result && result.url){ try{ URL.revokeObjectURL(result.url); }catch(e){} }
     var url = URL.createObjectURL(blob);
     var poster = '';
@@ -6705,7 +7020,9 @@ function runRender(sample, plan, mimes){
     var measuredMbps = Math.round((blob.size * 8 / 1e6) / Math.max(0.1, outDurSec) * 10) / 10;
     var fallback = profiles.length > 1 && prof.key !== profiles[0].key;
     result = {
-      url: url, blob: blob, mime: outcome.mime, ext: ext, size: blob.size,
+      url: url, blob: blob, mime: outcome.mime, fileType: baseType, ext: ext, size: blob.size,
+      /* v4.3.3: 전송 전 실제 파일 검증 결과 (길이·내용) */
+      verify: verifyInfo, actualDur: verifyDurSec,
       durationSec: outDurSec, sample: sample,
       totalSec: outDurSec, srcDur: (winPlan.srcDur || 0), bodySec: (winPlan.mainDur || 0) / 1000, shortSrc: !!winPlan.shortSrc,
       photo: !!winPlan.photo, photoCount: (winPlan.photoCount || 0), photoSlotMs: (winPlan.photoSlotMs || 0), drawErrors: (outcome.drawErrors || 0),
@@ -6729,7 +7046,7 @@ function runRender(sample, plan, mimes){
     };
     result.renderKey = renderKey();
     resultDirty = false;
-    window.__lastResult = { size:blob.size, type:blob.type, mime:outcome.mime, hasAudio:!!outcome.hasAudio, audioCodec:audioCodecTxt, codecVideo:codecVideoTxt, audioPeaks:audioPeaks, audioDuck:audioDuck, sample:sample, mode: sample ? 'single' : state.mode, durationSec:outDurSec, srcDur:(winPlan.srcDur || 0), bodySec:(winPlan.mainDur || 0) / 1000, shortSrc:!!winPlan.shortSrc, photo:!!winPlan.photo, photoCount:(winPlan.photoCount || 0), photoSlotMs:(winPlan.photoSlotMs || 0), mainDur: winPlan.mainDur, introMs: winPlan.intro, endingMs: winPlan.ending, drawErrors:(outcome.drawErrors || 0), customLine: S.customLine || '', quickName: S.quickName || '', total:winPlan.total, style:winPlan.style, musicKey:winPlan.musicKey, v4mode:winPlan.mode, wipeAt:winPlan.wipeAt, mainPhases:winPlan.main.map(function(s){ return s.phase || s.type; }), hl:winPlan.hl || null, hasCard:false,
+    window.__lastResult = { size:blob.size, type:blob.type, mime:outcome.mime, fileType: baseType, verify: verifyInfo, actualDur: verifyDurSec, hasAudio:!!outcome.hasAudio, audioCodec:audioCodecTxt, codecVideo:codecVideoTxt, audioPeaks:audioPeaks, audioDuck:audioDuck, sample:sample, mode: sample ? 'single' : state.mode, durationSec:outDurSec, srcDur:(winPlan.srcDur || 0), bodySec:(winPlan.mainDur || 0) / 1000, shortSrc:!!winPlan.shortSrc, photo:!!winPlan.photo, photoCount:(winPlan.photoCount || 0), photoSlotMs:(winPlan.photoSlotMs || 0), mainDur: winPlan.mainDur, introMs: winPlan.intro, endingMs: winPlan.ending, drawErrors:(outcome.drawErrors || 0), customLine: S.customLine || '', quickName: S.quickName || '', total:winPlan.total, style:winPlan.style, musicKey:winPlan.musicKey, v4mode:winPlan.mode, wipeAt:winPlan.wipeAt, mainPhases:winPlan.main.map(function(s){ return s.phase || s.type; }), hl:winPlan.hl || null, hasCard:false,
       outW:prof.w, outH:prof.h, outProfile:prof.key, outLabel:prof.label, configuredBps:prof.bps, measuredMbps:measuredMbps, fallback:fallback, fallbackFrom:fallback ? profiles[0].label : '', attempts:(window.__v4Attempts||[]).slice(), frames:outcome.frames };
     window.__lastBlob = blob;
     setResultState('done');
@@ -6840,6 +7157,12 @@ function showResult(){
   else metaParts.push('전체 ' + result.durationSec.toFixed(1) + '초 (원본 ' + (result.srcDur || 0).toFixed(1) + '초 · 본편 ' + (result.bodySec || 0).toFixed(1) + '초)');
   if(result.shortSrc) metaParts.unshift('⚠️ 원본이 ' + (result.srcDur || 0).toFixed(1) + '초로 짧아 전체를 슬로우 모션으로 늘렸어요');
   metaParts.push(mb < 0.1 ? Math.max(1, Math.round(result.size/1024)) + 'KB' : mb.toFixed(1) + 'MB');
+  /* v4.3.3 · 전송 전 실제 파일 검증 결과: 전송 파일 검증됨 (X.X초 · X.XMB) */
+  if(result.verify && result.verify.ok && result.verify.durMs){
+    metaParts.push('전송 파일 검증됨 (' + (result.verify.durMs / 1000).toFixed(1) + '초 · ' + (mb < 0.1 ? Math.max(1, Math.round(result.size/1024)) + 'KB' : mb.toFixed(1) + 'MB') + ')');
+  } else if(result.verify && result.verify.ok === false){
+    metaParts.push('⚠️ 파일 검증 실패');
+  }
   metaParts.push('모드: ' + modeInfo.label);
   metaParts.push('음악: ' + musicTxt);
   $('#resultMeta').textContent = metaParts.join(' · ');
@@ -6886,8 +7209,18 @@ async function shareResult(){
   if(!result) return;
   if(promoShareBlocked()) return;
   if(staleGuard()) return;
+  /* v4.3.3: 실제로 검증된(0.5초 이상 · 검은 화면/정지 화면 아님) 영상만 보낸다 */
+  var vr = result.verify || null;
+  if(vr && (!vr.ok || !(vr.durMs >= 500))){
+    showShareHelp('만들어진 영상이 너무 짧거나 제대로 담기지 않아 보내기를 막았어요. [영상 만들기]를 한 번 더 눌러 새로 만들어 주세요.');
+    return;
+  }
+  /* v4.3.3: 공유 파일의 MIME·확장자를 실제 컨테이너와 일치시킨다 (video/mp4 ↔ .mp4, video/webm ↔ .webm) */
+  var baseType = baseMimeOf(result.mime || (result.blob && result.blob.type) || '');
+  var shareBlob = result.blob;
+  try{ if(shareBlob.type !== baseType){ shareBlob = new Blob([shareBlob], { type: baseType }); } }catch(e){}
   var file = null;
-  try{ file = new File([result.blob], fileName(), { type: result.blob.type }); }catch(e){ file = null; }
+  try{ file = new File([shareBlob], fileName(), { type: baseType }); }catch(e){ file = null; }
   var canFiles = false;
   try{ canFiles = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); }catch(e){ canFiles = false; }
   if(canFiles && navigator.share){
@@ -9437,6 +9770,10 @@ function init(){
     inf.inputs = { name: ($('#inpDojangName')||{}).value, address: ($('#inpAddress')||{}).value, phone: ($('#inpPhone')||{}).value, notice: ($('#inpNotice')||{}).value, ending: ($('#inpEnding')||{}).value };
     return inf;
   };
+  window.__dg.getResult = function(){ return result; };
+  window.__dg.verifyRecordedVideo = verifyRecordedVideo;
+  window.__dg.patchMp4Duration = patchMp4Duration;
+  window.__dg.baseMimeOf = baseMimeOf;
   window.__dg.saveDojangSettingsNow = saveDojangSettingsNow;
   window.__dg.migrateDojangInfoDefaults = migrateDojangInfoDefaults;
   window.__dg.photoInfo = function(){ return { count: photoList.length, busy: photoBusy, dims: photoList.map(function(p){ return [p.w, p.h, p.origW, p.origH]; }), srcBytes: photoList.map(function(p){ return p.w * p.h * 4; }) }; };
