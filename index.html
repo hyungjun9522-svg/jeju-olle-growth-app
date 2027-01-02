@@ -469,6 +469,17 @@ details.adv .adv-body{padding-top:14px;}
 .qt-btn:disabled{opacity:.55;}
 .quick-photo-tray .qt-grid{margin-top:9px; grid-template-columns:repeat(auto-fill,minmax(68px,1fr)); max-height:212px;}
 .quick-photo-tray .photo-idx{background:rgba(76,29,149,.9);}
+/* ---------- v5.0.1 · 갤러리(영상·사진) 담김 표시 ---------- */
+.quick-video-tray{margin-top:10px; border:2px solid #7DD3FC; background:#F0F9FF; border-radius:16px; padding:10px 10px 8px;}
+.quick-video-tray[hidden]{display:none;}
+.quick-video-tray .qv-count{color:#075985; word-break:break-all;}
+.quick-video-tray .qt-btn{border-color:#0EA5E9; color:#075985;}
+.quick-video-tray .qt-btn.qv-replace{flex:1 1 150px; background:#0369A1; color:#fff; border-color:#075985;}
+.quick-video-tray .qt-btn.qv-clear{border-color:#F3B4B4; color:#B42318;}
+.quick-video-tray .qt-grid{margin-top:9px; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); max-height:150px;}
+.quick-video-tray .photo-cell.video-cell{aspect-ratio:auto; height:122px; border-color:#BAE6FD;}
+.quick-video-tray .photo-cell.qv-none{display:flex; align-items:center; justify-content:center; font-size:30px; background:#E0F2FE;}
+.qv-play{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:36px; height:36px; border-radius:18px; background:rgba(15,35,60,.72); color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center; pointer-events:none;}
 /* ---------- v4.4 · AI 변신 컷 (0~3장) ---------- */
 .btn-aicut{flex:1 1 100%; background:#0E7490; color:#fff; border-color:#075E75; min-height:52px; display:inline-flex; align-items:center; justify-content:center; font-weight:900; font-size:16.5px; text-align:center;}
 .quick-ai-hint{margin:8px 2px 0; font-size:12.5px; line-height:1.45; color:var(--sub); font-weight:700; text-align:center;}
@@ -607,10 +618,11 @@ details.adv .adv-body{padding-top:14px;}
               <span class="q-txt"><span class="q-label">영상·사진 담기</span><span class="q-sub" id="quickCaptureSub">누르면 카메라가 바로 열려요</span></span>
             </button>
             <div class="quick-under" role="group" aria-label="갤러리·사진으로 담기">
-              <button type="button" class="btn btn-ghost small" id="btnQuickGallery">🖼️ 갤러리</button>
-              <button type="button" class="btn btn-photo small" id="btnQuickPhotos">📸 사진으로 만들기</button>
+              <button type="button" class="btn btn-ghost small" id="btnQuickGallery">🖼️ 갤러리 (영상·사진)</button>
+              <button type="button" class="btn btn-photo small" id="btnQuickPhotos">📸 사진 여러 장</button>
             </div>
-<p class="quick-photo-hint" id="quickPhotoHint">여러 장이면 한 번에 담겨요 · 한 장씩 골라도 계속 이어 붙어요</p>
+<p class="quick-photo-hint" id="quickPhotoHint">영상 1개 또는 사진 여러 장(최대 50장) · 고르면 바로 아래에 표시돼요</p>
+<input type="file" id="quickGalleryInput" class="sr-file" accept="video/*,image/*" multiple aria-label="갤러리에서 영상 또는 사진 여러 장 고르기">
 <div class="quick-photo-tray" id="quickPhotoTray" hidden aria-live="polite">
             <div class="qt-head">
               <b class="qt-count" id="qtCount">✅ 0장 선택됨</b>
@@ -620,6 +632,16 @@ details.adv .adv-body{padding-top:14px;}
               </div>
             </div>
             <div class="photo-grid qt-grid" id="qtGrid"></div>
+          </div>
+<div class="quick-video-tray" id="quickVideoTray" hidden aria-live="polite">
+            <div class="qt-head">
+              <b class="qt-count qv-count" id="qvTitle">✅ 영상 담김</b>
+              <div class="qt-btns">
+                <button type="button" class="qt-btn qv-replace" id="qvReplace">바꾸기</button>
+                <button type="button" class="qt-btn qv-clear" id="qvClear">지우기</button>
+              </div>
+            </div>
+            <div class="photo-grid qt-grid qv-grid" id="qvGrid"></div>
           </div>
             <button type="button" class="quick-btn q-blue" id="btnQuickMode" data-quick="mode" aria-expanded="true" aria-controls="quickStyleBoard">
               <span class="q-num">2</span>
@@ -1090,7 +1112,7 @@ details.adv .adv-body{padding-top:14px;}
         <p class="ai-server-status off" id="aiServerStatus">로컬 모드 (0원 · 기기 안 처리) — 서버 주소가 비어 있어요.</p>
         <p class="hint">연결 규칙: GET /healthz · POST /api/v1/render · GET /api/v1/jobs/{id}. 연결되지 않았거나 실패하면 자동으로 이 기기의 로컬 모드로 이어서 만들어요.</p>
       </section>
-      <p class="ver-note" id="appVersionNote">제주올레 성장 영상 v5.0 · 0원 로컬 모드 · 모든 영상은 기기 안에서만</p>
+      <p class="ver-note" id="appVersionNote">제주올레 성장 영상 v5.0.1 · 0원 로컬 모드 · 모든 영상은 기기 안에서만</p>
     </div>
   </div>
 
@@ -3944,16 +3966,16 @@ function v42Motion(plan, seg, lt, p, beatMs){
 /* ========================================================
    v5.0 · 진짜 영상 픽셀 변신 엔진 (브라우저 로컬 픽셀 처리)
    - 생성형 AI 재작화가 아니다: 기기 안에서 원본 프레임의 픽셀 값을 직접 계산해 색·명암·외곽선을 바꾼다.
-   - 1080p 원본을 매 프레임 JS로 돌리면 느려서, 저해상도 오프스크린 버퍼(기본 240px 폭)에 먼저 그린 뒤
+   - 1080p 원본을 매 프레임 JS로 돌리면 느려서, 오프스크린 버퍼(기본 360×640 · v5.0.1에서 240px 폭에서 상향)에 먼저 그린 뒤
      픽셀 연산 → 메인 캔버스(720×1280 / 1080×1920)로 확대 합성한다.
-   - 처리 시간을 재서 느린 기기는 자동으로 버퍼를 줄이고(240→200→160→128px), 그래도 느리면 기본 색보정으로 폴백한다.
+   - 처리 시간을 재서 느린 기기는 자동으로 버퍼를 줄이고(360→300→240→200→160→128px), 그래도 느리면 기본 색보정으로 폴백한다.
    - 일반(bright)은 원본 기준점이라 이 엔진을 쓰지 않는다(기존 색보정만).
 ======================================================== */
 var V5PX = {
-  LEVELS: [240, 200, 160, 128],
+  LEVELS: [360, 300, 240, 200, 160, 128],
   level: 0, emaMs: 0, frames: 0, totalMs: 0, maxMs: 0, bypass: false,
   slowStreak: 0, fastStreak: 0, lastStyle: '',
-  buf: null, bctx: null, bloom: null, img: null, lum: null, tmpRow: null, _bw: 0, _bh: 0,
+  buf: null, bctx: null, bloom: null, img: null, lum: null, lumS: null, lumS2: null, anLuts: null, tmpRow: null, _bw: 0, _bh: 0,
   resetForRender: function(){
     this.level = 0; this.emaMs = 0; this.frames = 0; this.totalMs = 0; this.maxMs = 0; this.bypass = false; this.slowStreak = 0; this.fastStreak = 0;
   },
@@ -3965,10 +3987,10 @@ var V5PX = {
 };
 function v5PxStats(){ return V5PX.stats(); }
 function v5PxBuf(aspect, which){
-  var bw = V5PX.LEVELS[V5PX.level] || 240;
+  var bw = V5PX.LEVELS[V5PX.level] || 360;
   if(!(aspect > 0.05) || !isFinite(aspect)) aspect = 0.5625;
   var bh = Math.max(2, Math.round((bw / aspect) / 2) * 2);
-  if(bh > 480){ bh = 480; bw = Math.max(2, Math.round(bh * aspect / 2) * 2); }
+  if(bh > 680){ bh = 680; bw = Math.max(2, Math.round(bh * aspect / 2) * 2); }
   var c = V5PX[which];
   if(!c){ c = document.createElement('canvas'); V5PX[which] = c; }
   if(c.width !== bw || c.height !== bh){ c.width = bw; c.height = bh; }
@@ -4003,13 +4025,17 @@ function v5PxProcess(style, phase, tau, lt){
       d[p+2] = b > 255 ? 255 : (b < 0 ? 0 : b);
     }
   } else if(style === 'anime'){
-    /* 애니: 1) 밝기 지도(살짝 스무딩) → 2) 셀 채색(5단계 포스터리즈 + 채도 부스트) + 소벨 검은 잉크 외곽선 */
+    /* v5.0.1 · 부드럽고 깔끔한 셀 채색(8단계 + 원본 40% 블렌드) + 은은한 다크네이비 잉크 외곽선
+       - 잔결·천장 조명 번짐은 두 번 스무딩한 밝기 지도로 눌러 선이 부드럽게 잡히게
+       - 외곽선 임계값을 높이고(T0 140 / T1 370) 최대 불투명도 0.42로 제한 → 천장 조명·잡음이 검은 덩어리로 남지 않는다
+       - 어두운 영역(검은 호구·머리·어두운 배경)은 그림자 리프트 + 잉크 마스킹으로 뭉개지지 않게 보호 */
     var lum = V5PX.lum;
     if(!lum || lum.length !== n){ lum = new Float32Array(n); V5PX.lum = lum; }
     var lumS = V5PX.lumS;
     if(!lumS || lumS.length !== n){ lumS = new Float32Array(n); V5PX.lumS = lumS; }
+    var lumS2 = V5PX.lumS2;
+    if(!lumS2 || lumS2.length !== n){ lumS2 = new Float32Array(n); V5PX.lumS2 = lumS2; }
     for(i = 0; i < n; i++){ p = i << 2; lum[i] = d[p] * 0.299 + d[p+1] * 0.587 + d[p+2] * 0.114; }
-    /* 잔결(노이즈)이 외곽선으로 잡히지 않게 3×3 이웃 평균으로 밝기 지도를 살짝 부드럽게 */
     for(y = 0; y < bh; y++){
       var rowS = y * bw;
       for(x = 0; x < bw; x++){
@@ -4018,36 +4044,71 @@ function v5PxProcess(style, phase, tau, lt){
         else lumS[i] = lum[i];
       }
     }
-    var alut = V5PX.anLut;
-    if(!alut){ alut = new Uint8Array(256); for(var q0 = 0; q0 < 256; q0++){ var v0 = Math.pow(q0 / 255, 0.86) * 255 * 1.06; if(v0 > 255) v0 = 255; alut[q0] = Math.round(v0 / 51) * 51; } V5PX.anLut = alut; }
-    var TH_INK = 132, TH_INK2 = 430;
     for(y = 0; y < bh; y++){
-      var row = y * bw;
+      var rowS2 = y * bw;
       for(x = 0; x < bw; x++){
-        i = row + x; p = i << 2;
-        var ink = false, inkHeavy = false;
-        if(x > 0 && x < bw - 1 && y > 0 && y < bh - 1){
-          var tl = lumS[i - bw - 1], tc = lumS[i - bw], tr = lumS[i - bw + 1];
-          var ml = lumS[i - 1], mr = lumS[i + 1];
-          var bl = lumS[i + bw - 1], bc = lumS[i + bw], br = lumS[i + bw + 1];
-          var gx = (tr + 2 * mr + br) - (tl + 2 * ml + bl);
-          var gy = (bl + 2 * bc + br) - (tl + 2 * tc + tr);
-          var mag = Math.abs(gx) + Math.abs(gy);
-          if(mag > TH_INK) ink = true;
-          if(mag > TH_INK2) inkHeavy = true;
-        }
-        if(ink){
-          if(inkHeavy){ d[p] = 18; d[p+1] = 14; d[p+2] = 26; }
-          else { d[p] = d[p] * 0.10; d[p+1] = d[p+1] * 0.09; d[p+2] = d[p+2] * 0.14; }
-          continue;
-        }
+        i = rowS2 + x;
+        if(x > 0 && x < bw - 1 && y > 0 && y < bh - 1) lumS2[i] = (lumS[i] * 2 + lumS[i - 1] + lumS[i + 1] + lumS[i - bw] + lumS[i + bw]) / 6;
+        else lumS2[i] = lumS[i];
+      }
+    }
+    var anL = V5PX.anLuts;
+    if(!anL){
+      var toneT = new Uint8Array(256), postT = new Uint8Array(256);
+      for(var q0 = 0; q0 < 256; q0++){
+        var v0 = q0 + 26 * Math.pow(Math.max(0, 1 - q0 / 118), 2);   /* 그림자만 부드럽게 리프트(0 → 26) */
+        toneT[q0] = Math.round(v0 > 255 ? 255 : v0);
+        var pq = Math.round(q0 / (255 / 7)) * (255 / 7);            /* 8단계 셀 채색 */
+        postT[q0] = Math.round(pq > 255 ? 255 : pq);
+      }
+      anL = V5PX.anLuts = { tone: toneT, post: postT };
+    }
+    var toneT2 = anL.tone, postT2 = anL.post;
+    var AN_T0 = 140, AN_T1 = 370, AN_MAXA = 0.42;
+    for(y = 0; y < bh; y++){
+      var rowA = y * bw;
+      for(x = 0; x < bw; x++){
+        i = rowA + x; p = i << 2;
         r = d[p]; g = d[p+1]; b = d[p+2];
         l = lum[i];
-        /* 채도 부스트(1.55배) + 밝은 쪽으로 살짝 + 따뜻한 기운 → 셀 포스터리즈 LUT */
-        r = r + (r - l) * 0.55; g = g + (g - l) * 0.55; b = b + (b - l) * 0.55;
-        r = r * 1.05 + 8; g = g * 1.02 + 4; b = b * 0.97;
-        r = r < 0 ? 0 : (r > 255 ? 255 : r | 0); g = g < 0 ? 0 : (g > 255 ? 255 : g | 0); b = b < 0 ? 0 : (b > 255 ? 255 : b | 0);
-        d[p] = alut[r]; d[p+1] = alut[g]; d[p+2] = alut[b];
+        var li = l | 0; if(li < 0) li = 0; else if(li > 255) li = 255;
+        var liftL = toneT2[li];
+        /* 채도: 색이 있는 곳만 부스트(회색 바닥·천장은 덜 물들게 적응형) + 살짝 따뜻하게 */
+        var chm = Math.abs(r - l); var tg = Math.abs(g - l); if(tg > chm) chm = tg; tg = Math.abs(b - l); if(tg > chm) chm = tg;
+        var sf = 1 + 0.48 * (chm < 26 ? chm / 26 : 1);
+        r = (liftL + (r - l) * sf) * 1.04 + 3;
+        g = (liftL + (g - l) * sf) * 1.01 + 1;
+        b = (liftL + (b - l) * sf) * 0.965;
+        var ri = r < 0 ? 0 : (r > 255 ? 255 : (r + 0.5) | 0);
+        var gi = g < 0 ? 0 : (g > 255 ? 255 : (g + 0.5) | 0);
+        var bi = b < 0 ? 0 : (b > 255 ? 255 : (b + 0.5) | 0);
+        /* 8단계 셀 채색 60% + 리프트한 원본 40% → 인물이 선명하게 알아보이면서 만화 감성 유지 */
+        var orr = postT2[ri] * 0.60 + toneT2[d[p]] * 0.40;
+        var ogg = postT2[gi] * 0.60 + toneT2[d[p+1]] * 0.40;
+        var obb = postT2[bi] * 0.60 + toneT2[d[p+2]] * 0.40;
+        /* 외곽선: 두 번 스무딩한 밝기 지도의 소벨 → 높은 임계값 + 부드러운 알파(다크네이비 잉크, 최대 0.42) */
+        if(x > 0 && x < bw - 1 && y > 0 && y < bh - 1){
+          var e1 = lumS2[i - bw - 1], e2 = lumS2[i - bw], e3 = lumS2[i - bw + 1];
+          var e4 = lumS2[i - 1], e5 = lumS2[i + 1];
+          var e6 = lumS2[i + bw - 1], e7 = lumS2[i + bw], e8 = lumS2[i + bw + 1];
+          var gx2 = (e3 + 2 * e5 + e8) - (e1 + 2 * e4 + e6);
+          var gy2 = (e6 + 2 * e7 + e8) - (e1 + 2 * e2 + e3);
+          var magA = Math.abs(gx2) + Math.abs(gy2);
+          if(magA > AN_T0){
+            var ta = (magA - AN_T0) / (AN_T1 - AN_T0); if(ta > 1) ta = 1;
+            ta = Math.pow(ta, 0.7);
+            var lsA = lumS[i];
+            var mDark = (lsA - 18) / 57; mDark = mDark < 0 ? 0 : (mDark > 1 ? 1 : mDark); mDark = 0.10 + 0.90 * (mDark * mDark * (3 - 2 * mDark));
+            var mBri = (lsA - 240) / 14; mBri = mBri < 0 ? 0 : (mBri > 1 ? 1 : mBri); mBri = 1 - 0.75 * (mBri * mBri * (3 - 2 * mBri));
+            var inkA = ta * mDark * mBri * AN_MAXA;
+            if(inkA > 0.004){
+              orr = orr * (1 - inkA) + 24 * inkA;
+              ogg = ogg * (1 - inkA) + 30 * inkA;
+              obb = obb * (1 - inkA) + 52 * inkA;
+            }
+          }
+        }
+        d[p] = orr; d[p+1] = ogg; d[p+2] = obb;
       }
     }
   } else if(style === 'cyber3d'){
@@ -4196,7 +4257,7 @@ function v5DrawPixelVideo(srcEl, sx, sy, sw, sh, dx, dy, dw, dh, style, phase, t
     try{ bctx.imageSmoothingQuality = 'medium'; }catch(e){}
     bctx.clearRect(0, 0, bcnv.width, bcnv.height);
     /* 애니는 셀 채색 전에 아주 살짝 블러로 잔결을 눌러 색 면을 매끄럽게 만든다 */
-    if(style === 'anime' && filterOK()){ try{ bctx.filter = 'blur(0.6px) saturate(1.08)'; }catch(e){} }
+    if(style === 'anime' && filterOK()){ try{ bctx.filter = 'blur(0.4px) saturate(1.08)'; }catch(e){} }
     bctx.drawImage(srcEl, sx, sy, sw, sh, 0, 0, bcnv.width, bcnv.height);
     try{ bctx.filter = 'none'; }catch(e){}
   }catch(e){ return false; }
@@ -8999,17 +9060,20 @@ function updatePickedUI(k){
   var meta = $('#meta-' + k);
   var tip = $('#tip-' + k);
   if(!box) return;
-  if(!slot.file){ box.hidden = true; return; }
+  if(slot.file) quickVideoFocus = k;
+  if(!slot.file){ box.hidden = true; try{ updateQuickVideoTray(); }catch(e){} return; }
   box.hidden = false;
   if(!slot.dur || !slot.w || !slot.h){
     meta.textContent = '영상을 읽는 중이에요...';
     tip.textContent = '';
+    try{ updateQuickVideoTray(); }catch(e){}
     return;
   }
   var portrait = (slot.w / slot.h) < 0.8;
   meta.textContent = fmtDurText(slot.dur) + ' · ' + (portrait ? '세로 영상' : '가로 영상');
   if(slot.dur < 1.5) tip.textContent = '⚠️ 아주 짧은 영상이에요 — 전체를 슬로우 모션으로 늘려서 만들게요';
   else tip.textContent = portrait ? '세로 영상은 화면을 꽉 채워 담아요' : '가로 영상은 도장 배경 액자 안에 담아요';
+  try{ updateQuickVideoTray(); }catch(e){}
 }
 function clearSlot(k, silent){
   var slot = slots[k];
@@ -9028,7 +9092,7 @@ function clearSlot(k, silent){
   updateMakeState();
   if(!silent) schedulePreview();
 }
-function handleFile(k, file, durHintSec){
+function handleFile(k, file, durHintSec, opts){
   if(!file) return;
   if(renderState.busy){ toast('영상을 만드는 중에는 바꿀 수 없어요.'); return; }
   var nameOk = /\.(mp4|mov|m4v|webm|3gp|mkv|avi)$/i.test(file.name || '');
@@ -9038,7 +9102,7 @@ function handleFile(k, file, durHintSec){
   if(file.size > 300 * 1024 * 1024){
     toast('영상이 너무 커요(300MB 넘음). 더 짧게 찍은 영상을 골라 주세요.', 3200); return;
   }
-  if(photoList.length){ clearPhotoList(true); toast('영상으로 바꿨어요. 담아 둔 사진은 비웠어요.', 2600); }
+  if(photoList.length && !(opts && opts.keepPhotos)){ clearPhotoList(true); toast('영상으로 바꿨어요. 담아 둔 사진은 비웠어요.', 2600); }
   var slot = slots[k];
   var el = slot.el;
   if(!el){ return; }
@@ -9454,7 +9518,7 @@ function loadPhotoFile(file){
     img.src = url;
   });
 }
-function addPhotoFiles(fileList){
+function addPhotoFiles(fileList, opts){
   var files = Array.prototype.slice.call(fileList || []).filter(function(f){
     return f && (/^image\//i.test(f.type || '') || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name || ''));
   });
@@ -9478,6 +9542,7 @@ function addPhotoFiles(fileList){
     photoBusy = false;
     updatePhotoUI(); updateMakeState(); updateLenNote(); schedulePreview();
     if(added){
+      if(opts && opts.silentToast) return;
       /* v4.3.1: 사진 선택 직후 토스트 — 예) "사진 1장 추가됨 · 총 3장 (계속 눌러 더 넣을 수 있어요)" */
       var totalPh = photoList.length;
       var tmsg = '사진 ' + added + '장 추가됨 · 총 ' + totalPh + '장' + (failed ? (' (' + failed + '장은 열 수 없었어요)') : '');
@@ -10302,8 +10367,139 @@ function quickCapture(){
 }
 function quickGallery(){
   if(renderState.busy){ toast('영상은 만드는 중에는 바꿀 수 없어요.'); return; }
+  /* v5.0.1: [🖼️ 갤러리 (영상·사진)]은 영상 1개 또는 사진 여러 장을 한 번에 고르는 전용 입력을 연다 */
+  var ginp = $('#quickGalleryInput');
+  if(ginp){ try{ ginp.value = ''; }catch(e){} try{ ginp.click(); }catch(e){} return; }
   var inp = quickGalleryInput(quickCaptureSlot());
   if(inp){ try{ inp.click(); }catch(e){} }
+}
+/* v5.0.1: 갤러리에서 고른 파일을 사진/영상으로 나눠 — 사진은 사진 트레이(최대 50장 누적), 영상은 영상 칸에 담는다 */
+function splitGalleryFiles(arr){
+  var imgs = [], vids = [];
+  for(var i = 0; i < arr.length; i++){
+    var f = arr[i]; if(!f) continue;
+    var t = String(f.type || ''), n = String(f.name || '');
+    if(/^image\//i.test(t) || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(n)) imgs.push(f);
+    else if(/^video\//i.test(t) || /\.(mp4|mov|m4v|webm|3gp|mkv|avi)$/i.test(n)) vids.push(f);
+  }
+  return { imgs: imgs, vids: vids };
+}
+function handleQuickGalleryFiles(fileList){
+  if(renderState.busy){ toast('영상은 만드는 중에는 바꿀 수 없어요.'); return; }
+  var arr = Array.prototype.slice.call(fileList || []);
+  var part = splitGalleryFiles(arr);
+  var imgs = part.imgs, vids = part.vids;
+  if(!imgs.length && !vids.length){ toast('영상이나 사진 파일을 골라 주세요.', 2800); return; }
+  var k = quickCaptureSlot();
+  var vid = vids.length ? vids[0] : null;
+  var extraVids = vids.length > 1 ? (vids.length - 1) : 0;
+  if(vid && !imgs.length){
+    var hadPhotos = photoList.length;
+    handleFile(k, vid, 0, { keepPhotos: true });
+    if(hadPhotos > 0){
+      toast('영상은 영상 칸에, 사진 ' + hadPhotos + '장은 사진 트레이에 담겨 있어요 · 지금은 사진 ' + hadPhotos + '장으로 만들어요 (영상으로 만들려면 사진을 지워 주세요).', 4200);
+    } else if(extraVids){
+      toast('영상은 1개만 담겨요 · 첫 영상만 담았어요 (나머지 ' + extraVids + '개는 뺐어요).', 3200);
+    } else {
+      toast('영상 담김 · 바로 아래에서 확인하세요.', 2200);
+    }
+    return;
+  }
+  if(!vid && imgs.length){
+    addPhotoFiles(imgs);
+    if(extraVids) toast('영상 ' + extraVids + '개는 뺐어요 · 사진 ' + imgs.length + '장을 담았어요.', 3000);
+    return;
+  }
+  /* 영상과 사진을 섞어 고른 경우: 사진은 사진 트레이에 누적, 영상은 영상 칸에 담는다 */
+  handleFile(k, vid, 0, { keepPhotos: true });
+  addPhotoFiles(imgs, { silentToast: true });
+  toast('사진 ' + imgs.length + '장은 사진 트레이에, 영상 1개는 영상 칸에 담았어요 · 사진이 있으면 사진으로 만들어요 (영상으로 만들려면 사진을 지워 주세요).', 4400);
+}
+/* v5.0.1 · 빠른 화면 영상 담김 트레이 — 썸네일(첫 프레임) + 파일명 + 길이 + [바꾸기]/[지우기] */
+var qvThumb = { key: '', dataUrl: '', busyKey: '', failKey: '', token: 0 };
+var qvSig = '';
+var quickVideoFocus = 'single';
+function qvTargetSlot(){
+  if(state.mode === 'single') return 'single';
+  if((quickVideoFocus === 'before' || quickVideoFocus === 'after') && slots[quickVideoFocus].file) return quickVideoFocus;
+  if(slots.after.file) return 'after';
+  if(slots.before.file) return 'before';
+  return (quickVideoFocus === 'before') ? 'before' : 'after';
+}
+function ensureQuickVideoThumb(slot){
+  if(!slot || !slot.url) return '';
+  if(qvThumb.key === slot.url) return qvThumb.dataUrl;
+  if(qvThumb.failKey === slot.url) return '';
+  if(qvThumb.busyKey === slot.url) return '';
+  qvThumb.busyKey = slot.url;
+  var url = slot.url, myToken = ++qvThumb.token;
+  var finish = function(data){
+    if(myToken !== qvThumb.token) return;
+    qvThumb = { key: url, dataUrl: data || '', busyKey: '', failKey: data ? '' : url, token: myToken };
+    try{ updateQuickVideoTray(); }catch(e){}
+  };
+  try{
+    var v = document.createElement('video');
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('webkit-playsinline', '');
+    v.preload = 'auto';
+    v.style.cssText = 'position:fixed; left:-9999px; top:0; width:160px; height:2px; opacity:0; pointer-events:none;';
+    var done = false, timer = 0;
+    var capture = function(){
+      if(done) return; done = true;
+      if(timer) clearTimeout(timer);
+      var data = '';
+      try{
+        var w = v.videoWidth || 0, h = v.videoHeight || 0;
+        if(w > 0 && h > 0 && v.readyState >= 2){
+          var cw = 150, ch = Math.max(1, Math.round(cw * h / w));
+          var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+          var cx = cv.getContext('2d');
+          cx.drawImage(v, 0, 0, cw, ch);
+          data = cv.toDataURL('image/jpeg', 0.72);
+        }
+      }catch(e){ data = ''; }
+      try{ v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }catch(e){}
+      finish(data);
+    };
+    v.onloadedmetadata = function(){
+      try{
+        var d = v.duration;
+        var t = (isFinite(d) && d > 0.5) ? Math.min(0.3, d * 0.25) : 0.05;
+        if(t <= 0.001){ capture(); } else { v.currentTime = t; }
+      }catch(e){ capture(); }
+    };
+    v.onseeked = function(){ capture(); };
+    v.onerror = function(){ capture(); };
+    timer = setTimeout(capture, 4500);
+    document.body.appendChild(v);
+    v.src = url;
+    try{ v.load(); }catch(e){}
+  }catch(e){ finish(''); }
+  return '';
+}
+function updateQuickVideoTray(){
+  var tray = $('#quickVideoTray'), title = $('#qvTitle'), grid = $('#qvGrid');
+  if(!tray || !title || !grid) return;
+  var k = qvTargetSlot();
+  var slot = slots[k];
+  if(!slot || !slot.file){ tray.hidden = true; qvSig = ''; return; }
+  var name = String(slot.file.name || '영상');
+  if(name.length > 48) name = name.slice(0, 45) + '…';
+  var label = (state.mode === 'compare') ? (k === 'before' ? '이전 영상 담김' : '오늘 영상 담김') : '영상 담김';
+  var hasDur = !!(slot.dur && slot.dur > 0);
+  var head = (hasDur ? '✅ ' : '⏳ ') + label + ': ' + name + ' ' + (hasDur ? ('(' + fmtDurText(slot.dur) + ')') : '(읽는 중…)');
+  var thumb = ensureQuickVideoThumb(slot);
+  var sig = k + '|' + slot.url + '|' + head + '|' + (thumb ? thumb.length : 0);
+  tray.hidden = false;
+  if(sig === qvSig) return;
+  qvSig = sig;
+  title.textContent = head;
+  if(thumb){
+    grid.innerHTML = '<div class="photo-cell video-cell" data-qv-i="0"><img src="' + thumb + '" alt="담긴 영상 첫 화면"><span class="qv-play">▶</span></div>';
+  } else {
+    grid.innerHTML = '<div class="photo-cell video-cell qv-none" data-qv-i="0"><span>🎬</span><span class="photo-idx">▶</span></div>';
+  }
 }
 function quickSend(){
   if(renderState.busy){ toast('지금 만들고 있어요. 조금만 기다려 주세요.'); return; }
@@ -11041,6 +11237,27 @@ function bindEvents(){
   var camFlipBtn = $('#camFlip'); if(camFlipBtn) camFlipBtn.addEventListener('click', camFlip);
   var camRecBtn = $('#camRec'); if(camRecBtn) camRecBtn.addEventListener('click', function(){ if(cam.recording) camStopRec(false); else camStartRec(); });
   var camGalBtn = $('#camFallbackGallery'); if(camGalBtn) camGalBtn.addEventListener('click', function(){ camOpenGallery(cam.slot || 'single'); });
+  /* v5.0.1 · [🖼️ 갤러리 (영상·사진)] 다중 입력 → 사진은 트레이 누적, 영상은 영상 칸 + 담김 트레이 */
+  var qgi = $('#quickGalleryInput');
+  if(qgi) qgi.addEventListener('change', function(){
+    var fl = qgi.files; var arr = fl ? Array.prototype.slice.call(fl) : [];
+    try{ qgi.value = ''; }catch(e){}
+    if(arr.length) handleQuickGalleryFiles(arr);
+  });
+  var qvr = $('#qvReplace');
+  if(qvr) qvr.addEventListener('click', function(){
+    if(renderState.busy){ toast('영상은 만드는 중에는 바꿀 수 없어요.'); return; }
+    var inp = $('#quickGalleryInput');
+    if(inp){ try{ inp.value = ''; }catch(e){} try{ inp.click(); }catch(e){} }
+  });
+  var qvc = $('#qvClear');
+  if(qvc) qvc.addEventListener('click', function(){
+    if(renderState.busy){ toast('영상은 만드는 중에는 바꿀 수 없어요.'); return; }
+    var k = qvTargetSlot();
+    if(!slots[k] || !slots[k].file) return;
+    clearSlot(k);
+    toast('담긴 영상을 비웠어요.', 2200);
+  });
   /* v4.3.1 · 사진으로 영상 만들기 (한 장씩 골라도 누적 · 바로 보이는 트레이) */
   var fp = $('#photoFileInput');
   if(fp) fp.addEventListener('change', function(){
@@ -11487,9 +11704,8 @@ function init(){
     if(qphH){
       var wvNow = isInAppWebView();
       qphH.setAttribute('data-webview', wvNow ? 'true' : 'false');
-      qphH.textContent = wvNow
-        ? '한 장씩만 골라지면 오른쪽 위 ⋮ → ‘크롬에서 열기’ (또는 눌러서 계속 이어 붙이기)'
-        : '여러 장이면 한 번에 담겨요 · 한 장씩 골라도 계속 이어 붙어요';
+      /* v5.0.1: 두 버튼 바로 아래 1줄 안내 — 영상 1개 또는 사진 여러 장, 고르면 바로 아래 트레이에 표시 */
+      qphH.textContent = '영상 1개 또는 사진 여러 장(최대 50장) · 고르면 바로 아래에 표시돼요';
     }
   }catch(e){}
   /* v4.4 · AI 변신 컷: capture 없음(multiple), 프롬프트 상자 채우기 */
@@ -11580,6 +11796,18 @@ function init(){
     return { hidden: !tray || tray.hidden, countText: cnt ? cnt.textContent : '', thumbs: grid ? grid.querySelectorAll('.photo-cell img').length : 0,
       previewCaption: (function(){ var c = $('#stageCaption'); return c ? c.textContent : ''; })() };
   };
+  window.__dg.quickGalleryInputInfo = function(){ var i = $('#quickGalleryInput'); return i ? { id: i.id, accept: i.accept, multiple: !!i.multiple, capture: i.hasAttribute('capture') } : null; };
+  window.__dg.quickVideoTrayInfo = function(){
+    var tray = $('#quickVideoTray'), title = $('#qvTitle'), grid = $('#qvGrid');
+    var img = grid ? grid.querySelector('img') : null;
+    var k = qvTargetSlot(); var s = slots[k];
+    return { hidden: !tray || tray.hidden, title: title ? title.textContent : '', hasThumb: !!(img && img.src && img.src.indexOf('data:image/') === 0),
+      thumbBytes: img && img.src ? img.src.length : 0, replaceText: (($('#qvReplace') || {}).textContent || ''), clearText: (($('#qvClear') || {}).textContent || ''),
+      name: (s && s.file) ? String(s.file.name || '') : '', dur: (s && s.dur) ? s.dur : 0 };
+  };
+  window.__dg.quickGalleryBtn = function(){ var b = $('#btnQuickGallery'), p = $('#btnQuickPhotos'), h = $('#quickPhotoHint'); return { gallery: b ? b.textContent : '', photos: p ? p.textContent : '', hint: h ? h.textContent : '' }; };
+  window.__dg.handleQuickGalleryFiles = handleQuickGalleryFiles;
+  window.__dg.splitGalleryFiles = splitGalleryFiles;
   window.__dg.aiCutInfo = function(){
     return { count: aiCutList.length, busy: aiCutBusy,
       items: aiCutList.map(function(c){ return { id: c.id, name: c.name, w: c.w, h: c.h, origW: c.origW, origH: c.origH, mode: c.mode, label: aiCutLabel(c.mode).label }; }),
