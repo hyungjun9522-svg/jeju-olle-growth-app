@@ -3,32 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>제주 전설 따라 숙소 잡기 | 사진 너머, 제주 이야기 1~13화</title>
-<meta name="description" content="유튜브 「사진 너머, 제주 이야기」 1~13화에서 소개한 제주 숙소 19곳을 한 페이지에. 트립닷컴 예약 링크 모음.">
+<title>제주 전설 따라 숙소 잡기 | 누구랑 가시나요? · 사진 너머, 제주 이야기 1~13화</title>
+<meta name="description" content="유튜브 「사진 너머, 제주 이야기」 1~13화에 나온 제주 숙소 19곳을 한 페이지에. 누구랑 가시나요? 한 번 누르면 딱 맞는 숙소만. 우도·성산 5곳은 이동·장점·솔직 체크포인트까지 비교.">
 <style>
-  :root{--sea:#0b5c8a;--sea2:#0f7fb8;--ink:#15202b;--muted:#5b6b7a;--bg:#f4f8fb;--card:#ffffff;--line:#dbe6ee;--sand:#f6efe3;--accent:#e8590c;}
+  :root{--sea:#0b5c8a;--sea2:#0f7fb8;--ink:#15202b;--muted:#5b6b7a;--bg:#f4f8fb;--card:#ffffff;--line:#dbe6ee;--sand:#f6efe3;--accent:#e8590c;--ok:#0d7a4f;--warnbg:#fdeee4;--warn:#a8430c;}
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-text-size-adjust:100%}
-  header{background:linear-gradient(160deg,#083d5c 0%,#0b5c8a 55%,#0f7fb8 100%);color:#fff;padding:28px 18px 22px}
-  header h1{margin:0 0 6px;font-size:22px;letter-spacing:-.3px}
-  header p{margin:0;opacity:.92;font-size:14px}
+  header{background:linear-gradient(160deg,#083d5c 0%,#0b5c8a 55%,#0f7fb8 100%);color:#fff;padding:26px 18px 24px}
+  header .kicker{margin:0 0 4px;font-size:12px;letter-spacing:.6px;opacity:.82;font-weight:700}
+  header h1{margin:0 0 8px;font-size:23px;letter-spacing:-.4px;line-height:1.3}
+  header p{margin:0;opacity:.95;font-size:14px}
+  header p b{background:rgba(255,255,255,.2);border-radius:5px;padding:0 5px}
   .wrap{max-width:760px;margin:0 auto;padding:0 14px}
-  .disclosure{background:#fff8e6;border:1px solid #f1dca6;color:#6b4e00;font-size:12.5px;border-radius:10px;padding:10px 12px;margin:14px auto 0}
+  .disclosure{background:#fff8e6;border:1px solid #f1dca6;color:#6b4e00;font-size:12.5px;border-radius:10px;padding:10px 12px;margin:14px auto 0;line-height:1.6}
+  .disclosure .stamp{display:inline-block;margin-top:4px;font-size:11.5px;color:#7a5a18;opacity:.9}
+
+  /* ---------- 누구랑 가시나요? 필터 ---------- */
+  section.finder{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin:14px 0 0;box-shadow:0 2px 8px rgba(11,92,138,.07);scroll-margin-top:10px}
+  .eyebrow{display:inline-block;margin:0 0 2px;font-size:11px;font-weight:800;letter-spacing:.5px;color:#fff;background:var(--accent);border-radius:5px;padding:1px 6px}
+  section.finder h2{margin:2px 0 2px;font-size:19px;letter-spacing:-.3px}
+  .findersub{margin:0 0 10px;font-size:13px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{appearance:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 13px;font-size:14px;font-weight:700;line-height:1.2;cursor:pointer;font-family:inherit;transition:background .12s,color .12s,border-color .12s}
+  .chip b{font-size:12px;font-weight:800;opacity:.65;margin-left:2px}
+  .chip:active{transform:scale(.98)}
+  .chip.is-on{background:var(--sea);border-color:var(--sea);color:#fff}
+  .chip.is-on b{opacity:.9}
+  .chip:focus-visible{outline:3px solid #7cc4ea;outline-offset:2px}
+  .status{margin:10px 0 0;font-size:12.5px;color:var(--sea);font-weight:700}
+
+  /* ---------- 한눈에 비교표 ---------- */
+  section.matrix{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 0 10px;margin:12px 0 0;scroll-margin-top:10px}
+  .mhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 14px}
+  .mhead h2{margin:0;font-size:17px;letter-spacing:-.3px}
+  .mhint{font-size:11px;color:var(--muted);white-space:nowrap}
+  .msub{margin:2px 14px 8px;font-size:12.5px;color:var(--muted)}
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line)}
+  table.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:620px;font-size:12.5px;line-height:1.45}
+  table.cmp th,table.cmp td{padding:8px 9px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  table.cmp thead th{background:#eef6fb;color:var(--sea);font-size:11.5px;letter-spacing:.2px;white-space:nowrap}
+  table.cmp tbody th{position:sticky;left:0;z-index:1;background:#fff;min-width:118px;border-right:1px solid var(--line);font-size:13px}
+  table.cmp tbody th a{color:var(--ink);text-decoration:none;font-weight:800}
+  table.cmp tbody th a:hover{color:var(--sea2)}
+  table.cmp tbody th small{display:block;font-weight:600;font-size:11px;color:var(--muted);margin-top:1px}
+  table.cmp td b{color:var(--sea);font-weight:700}
+  table.cmp td.warn b{color:var(--warn)}
+  table.cmp tbody tr:last-child th,table.cmp tbody tr:last-child td{border-bottom:0}
+  .srcnote{padding:8px 14px 0;margin:0;font-size:11.5px;color:var(--muted)}
+
   nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
   nav.toc a{font-size:13px;text-decoration:none;color:var(--sea);background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 10px}
-  section.ep{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0;padding:14px 14px 6px;box-shadow:0 1px 2px rgba(11,92,138,.05)}
+
+  section.ep{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0;padding:14px 14px 6px;box-shadow:0 1px 2px rgba(11,92,138,.05);scroll-margin-top:10px}
   .ephead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}
   .epno{font-weight:800;color:var(--sea);font-size:13px;letter-spacing:.4px}
   .ephead h2{margin:0;font-size:17px}
   .epsub{color:var(--muted);font-size:13px;margin:0 0 8px}
   .epsub a{color:var(--sea2)}
-  .hotel{border-top:1px solid var(--line);padding:12px 0}
+  .hotel{border-top:1px solid var(--line);padding:13px 0}
   .hotel:first-of-type{border-top:0}
-  .hname{font-weight:700;font-size:16px;margin:0 0 2px}
-  .tag{display:inline-block;font-size:11.5px;background:var(--sand);color:#7a5a18;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;font-weight:600}
+  .hname{font-weight:800;font-size:16.5px;margin:0 0 2px;line-height:1.35}
+  .tag{display:inline-block;font-size:11.5px;background:var(--sand);color:#7a5a18;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;font-weight:700}
+  .addrline{margin:0 0 7px;font-size:12.5px;color:var(--muted)}
   .hdesc{margin:0 0 8px;font-size:13.5px;color:#33414f}
   .hdesc .addr{color:var(--muted)}
-  a.book{display:inline-block;background:var(--sea);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border-radius:10px}
+
+  /* ---------- 7곳 상세 카드 ---------- */
+  .facts{background:#f7fbfe;border:1px solid #d7e9f4;border-radius:12px;padding:10px 12px 8px;margin:6px 0 8px}
+  .facts p{margin:0 0 6px;font-size:13.5px;color:#243442}
+  .facts p:last-child{margin-bottom:0}
+  .fl{display:inline-block;font-size:11px;font-weight:800;border-radius:5px;padding:0 5px;margin-right:5px;background:#dceef9;color:var(--sea);vertical-align:1.5px;letter-spacing:.1px}
+  .fl.warn{background:var(--warnbg);color:var(--warn)}
+  .fl.ok{background:#dff3e7;color:var(--ok)}
+  .fit{font-weight:700;color:#0e3c57}
+  .pros{list-style:none;margin:0 0 6px;padding:0;font-size:13.5px}
+  .pros li{position:relative;padding-left:17px;margin:0 0 3px;color:#243442}
+  .pros li:before{content:"✓";position:absolute;left:1px;top:0;color:var(--ok);font-weight:900}
+  .checkp{background:#fff8f2;border-radius:8px;padding:6px 8px;color:#4a2a12}
+  .rate{margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+  .rate b{color:var(--sea);font-weight:800}
+
+  a.book{display:inline-block;background:var(--sea);color:#fff;text-decoration:none;font-weight:800;font-size:14.5px;padding:10px 15px;border-radius:10px}
   a.book:active{background:#083d5c}
   .langs{margin-top:6px;font-size:12px;color:var(--muted)}
   .langs a{color:var(--sea2);margin-right:8px}
@@ -37,13 +94,15 @@
   footer a{color:var(--sea2)}
   .yt{display:inline-block;font-size:12.5px;font-weight:700;color:#c4302b;text-decoration:none}
   .note{font-size:12px;color:var(--muted);margin:6px 0 0}
+  @media (min-width:560px){header h1{font-size:26px}section.finder h2{font-size:21px}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
+    <p class="kicker">사진 너머, 제주 이야기 · EP.1~13</p>
     <h1>제주 전설 따라 숙소 잡기</h1>
-    <p>유튜브 「사진 너머, 제주 이야기」 1~13화에 나온 숙소 19곳을 한 페이지에 모았습니다.</p>
+    <p>유튜브 「사진 너머, 제주 이야기」에 나온 숙소 <b>19곳</b>. <b>누구랑 가시나요?</b> 한 번 누르면 딱 맞는 곳만 남겨요.</p>
   </div>
 </header>
 <div class="wrap">
@@ -51,8 +110,73 @@
     <strong>[광고]</strong> 이 페이지의 숙소 버튼은 트립닷컴 제휴 링크입니다. 이 링크를 통해 예약하시면 제작자가 트립닷컴으로부터 일정액의 수수료를 제공받습니다.<br>
     <strong>[廣告]</strong> 本頁面的住宿按鈕為 Trip.com 聯盟連結。透過此連結預訂，創作者會獲得 Trip.com 佣金。<br>
     <strong>[Ad]</strong> The stay buttons on this page are Trip.com affiliate links. I earn a commission from Trip.com when you book through them.<br>
-    <span style="opacity:.8">숙소 정보·잔여 객실 등은 조회 시점에 따라 달라질 수 있습니다.</span>
+    <span class="stamp">숙소 정보·평점·운영시간은 2026-12-30~2027-01-02 확인 기준이며, 조회 시점에 따라 달라질 수 있습니다. 예약 전 트립닷컴 예약 페이지에서 최종 확인하세요.</span>
   </div>
+
+  <!-- ===== 1초 숙소 찾기 ===== -->
+  <section class="finder" id="finder" aria-labelledby="finderTitle">
+    <span class="eyebrow">1초 숙소 찾기</span>
+    <h2 id="finderTitle">누구랑 가시나요?</h2>
+    <p class="findersub">하나만 누르면 아래에서 딱 맞는 숙소만 골라 보여드려요.</p>
+    <div class="chips" role="group" aria-label="동행·지역으로 숙소 고르기">
+      <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">전체 <b>19</b></button>
+      <button type="button" class="chip" data-filter="couple" aria-pressed="false">💑 커플·혼자 <b>0</b></button>
+      <button type="button" class="chip" data-filter="family" aria-pressed="false">👨‍👩‍👧 가족·아이 <b>0</b></button>
+      <button type="button" class="chip" data-filter="parents" aria-pressed="false">🧓 부모님 <b>0</b></button>
+      <button type="button" class="chip" data-filter="east" aria-pressed="false">🌅 우도·성산 <b>0</b></button>
+      <button type="button" class="chip" data-filter="west" aria-pressed="false">🌊 서쪽·모슬포 <b>0</b></button>
+    </div>
+    <p class="status" id="filterStatus" role="status" aria-live="polite">전체 19곳을 보여드려요.</p>
+  </section>
+
+  <!-- ===== 우도·성산 5곳 한눈에 비교 ===== -->
+  <section class="matrix" id="matrix" aria-labelledby="matrixTitle">
+    <div class="mhead">
+      <h2 id="matrixTitle">🌅 우도·성산 숙소 5곳, 한눈에 비교</h2>
+      <span class="mhint">← 옆으로 밀어 보기 →</span>
+    </div>
+    <p class="msub">이름을 누르면 아래 상세 카드로 바로 내려가요.</p>
+    <div class="tablewrap">
+      <table class="cmp">
+        <thead>
+          <tr><th>숙소</th><th>일출봉·천진항까지</th><th>이런 분께</th><th>솔직 체크</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th><a href="#h-ep12-1">① 코업시티호텔 성산</a><small>트립 8.9 · 루프탑 일출</small></th>
+            <td><b>도보 14분</b><br>0.8km</td>
+            <td>일출봉 산행 후 바로 씻고 쉬기 · 우도</td>
+            <td class="warn"><b>객실 좁음</b><br>주차 진입로 좁음</td>
+          </tr>
+          <tr>
+            <th><a href="#h-ep12-2">② 성산 선라이즈 호텔</a><small>트립 8.6 · 침대서 일출</small></th>
+            <td><b>도보 15분</b><br>0.9km</td>
+            <td>가성비 우선 · 새벽 산행 후 다시 눕기</td>
+            <td class="warn"><b>주차장 협소</b><br>약 14대 · 시설 7.9</td>
+          </tr>
+          <tr>
+            <th><a href="#h-ep12-3">③ 해일리 풀앤스파 호텔</a><small>트립 8.9 · 객실 스파</small></th>
+            <td><b>차 4분</b><br>1.4km · 도보 17분</td>
+            <td>커플·기념일 · 객실 욕조에서 일출</td>
+            <td class="warn"><b>조식 없음</b><br>저녁엔 셀프 체크인</td>
+          </tr>
+          <tr>
+            <th><a href="#h-ep12-4">④ 휘닉스 아일랜드</a><small>트립 8.1 · 온수풀·사우나</small></th>
+            <td><b>차 10분</b><br>5.0km</td>
+            <td>가족·아이 · 섭지코지 산책 · 온수풀</td>
+            <td class="warn"><b>노후화</b><br>시설 7.5 · 도보권 아님</td>
+          </tr>
+          <tr>
+            <th><a href="#h-ep13-1">⑤ 훈데르트힐즈 (우도)</a><small>트립 9.3 · 전 객실 스위트</small></th>
+            <td><b>천진항 차 2분</b><br>0.8km · 도보 10분</td>
+            <td>우도 1박 · 검멀레 절벽 · 홍조단괴 해변</td>
+            <td class="warn"><b>배편 시간</b><br>엘리베이터 없음</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="srcnote">※ 평점·리뷰 수는 트립닷컴 조회 기준(2027-01-02), 이동 시간은 카카오맵·TMAP 실측(2026-12-30~31)입니다. 객실·시설 운영은 예약 페이지에서 확인하세요.</p>
+  </section>
 
   <nav class="toc" aria-label="화 바로가기">
     <a href="#ep13">13화 우도</a>
@@ -66,56 +190,136 @@
     <a href="#ep1-2-5-7-8">1·2·5·7·8화</a>
   </nav>
 
+  <!-- ===== EP.13 우도 ===== -->
   <section class="ep" id="ep13">
     <div class="ephead"><span class="epno">EP.13</span><h2>우도 · 거인의 빨랫돌</h2></div>
     <p class="epsub"><a class="yt" href="https://www.youtube.com/shorts/A3lVZT23M9M" target="_blank" rel="noopener">▶ 유튜브에서 보기</a> · 우도면</p>
-    <div class="hotel">
+    <div class="hotel" id="h-ep13-1" data-fit="couple family" data-zone="east">
       <p class="hname">훈데르트힐즈 (Hundert Hills)<span class="tag">오션뷰·스위트</span></p>
-      <p class="hdesc"><span class="addr">제주시 우도면 우도해안길 32-24</span> · 트립닷컴 9.3/10(리뷰 173) · 전 객실 스위트·오션뷰 · 무료 페리 셔틀·주차 · 천진항 차로 2분 · 검멀레해변 차로 3분</p>
+      <p class="addrline">📍 제주시 우도면 우도해안길 32-24 · 2022년 오픈 · 객실 48</p>
+      <div class="facts">
+        <p class="fit"><span class="fl">이런 분께</span> 막배가 떠난 뒤 우도에서 1박하며 검멀레 절벽·홍조단괴 해변을 썰물 시간에 맞춰 둘러보고 싶은 분</p>
+        <ul class="pros">
+          <li>전 객실 스위트·전용 발코니·오션뷰 — 청결 9.5 · 위치 9.4</li>
+          <li>무료 페리 터미널 셔틀·무료 주차·EV 충전·짐 보관 — 천진항 차 2분(0.8km)</li>
+          <li>말차이트 조식(07:30~09:30, 유료) · 카페 훈데르트 윈즈 · 바비큐 '톨칸이' · 무인 편의점 · 훈데르트바서파크 170m</li>
+        </ul>
+        <p class="checkp"><span class="fl warn">솔직 체크</span> 우도 안이라 성산항 배편 막배 시간에 맞춰야 하고, 강풍·날씨로 배가 끊기면 섬 식당 대부분이 문을 닫기도 해요. 객실 층에 <b>엘리베이터가 없어</b> 2~3층은 캐리어·유모차 이동이 불편하고, 검멀레해변은 걸어서 27~34분이라 우도 안에서 차나 전기자전거가 필요해요. 조식은 2종 단품(전날 예약)이라 평범하다는 후기도 있어요.</p>
+        <p><span class="fl">이동</span> 천진항 차 2분(0.8km)·도보 10분 · 검멀레해변·동안경굴 차 3분(1.6km) · 서빈백사 차 5분(2.3km) · 우도봉 차 1분(0.7km)</p>
+        <p><span class="fl">체크인/아웃</span> 15:00 / 11:00 · 프런트 07:00~20:00 · 조식 07:30~09:30(라스트 09:00, 유료·전날 예약)</p>
+      </div>
+      <p class="rate"><b>트립닷컴 9.3/10</b> (리뷰 170여) · 청결 9.5 · 시설 9.1 · 위치 9.4</p>
       <a class="book" href="https://www.trip.com/t/QORgKQ2emX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
   </section>
 
+  <!-- ===== EP.12 성산 ===== -->
   <section class="ep" id="ep12">
     <div class="ephead"><span class="epno">EP.12</span><h2>성산일출봉 해돋이 숙소 4곳</h2></div>
     <p class="epsub"><a class="yt" href="https://www.youtube.com/shorts/CjPNRI9zizA" target="_blank" rel="noopener">▶ 유튜브에서 보기</a> · 서귀포시 성산읍 · 일출봉 도보~차로 10분</p>
-    <div class="hotel">
+
+    <div class="hotel" id="h-ep12-1" data-fit="couple family parents" data-zone="east">
       <p class="hname">① 코업시티호텔 성산<span class="tag">일출봉뷰·루프탑</span></p>
-      <p class="hdesc">일출봉 도보 14분 · 루프탑 · 일출봉뷰</p>
+      <p class="addrline">📍 서귀포시 성산읍 성산등용로 28</p>
+      <div class="facts">
+        <p class="fit"><span class="fl">이런 분께</span> 새벽 일출봉 산행 후 바로 돌아와 씻고 쉬고 싶은 분 · 우도 여행을 함께 하는 분</p>
+        <ul class="pros">
+          <li>일출봉 매표소까지 도보 14분(0.8km) — 새벽 산행 후 걸어서 복귀</li>
+          <li>5층 루프탑 전망대에서 일출봉 조망 · 일출봉 뷰·오션뷰 객실, 파노라믹 뷰 스위트 45㎡</li>
+          <li>2층 조식 뷔페 '모비딕' 07:00~10:00(유료) · 무료 주차 · 5층 세탁실 · 편의점 · 짐 보관</li>
+        </ul>
+        <p class="checkp"><span class="fl warn">솔직 체크</span> 스탠다드·트윈 객실은 캐리어를 펴면 꽉 찰 만큼 <b>좁다</b>는 후기가 많고, 시설 점수 8.4로 위치(9.4)보다 낮아요. 위쪽 주차장 진입로가 좁고 성수기·늦은 시간엔 자리가 빠듯했다는 후기도 있어요. 조식은 유료예요.</p>
+        <p><span class="fl">이동</span> 일출봉 매표소 도보 14분(0.8km) · 차 5분(1.9km) · 성산포항 종합여객터미널 도보 약 20분</p>
+        <p><span class="fl">체크인/아웃</span> 15:00 / 11:00 · 조식 07:00~10:00(라스트 입장 09:30, 유료) · 무료 주차</p>
+      </div>
+      <p class="rate"><b>트립닷컴 8.9/10</b> (리뷰 720여) · 위치 9.4 · 청결 8.7 · 시설 8.4</p>
       <a class="book" href="https://www.trip.com/t/9D9ZESZwlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
-    <div class="hotel">
+
+    <div class="hotel" id="h-ep12-2" data-fit="couple" data-zone="east">
       <p class="hname">② 성산 선라이즈 호텔<span class="tag">침대에서 일출</span></p>
-      <p class="hdesc">일출봉 도보 15분 · 객실에서 일출</p>
+      <p class="addrline">📍 서귀포시 성산읍 성산등용로17번길 35</p>
+      <div class="facts">
+        <p class="fit"><span class="fl">이런 분께</span> 가성비를 우선하는 분 · 새벽 산행을 마치고 돌아와 다시 잠깐 눕고 싶은 분</p>
+        <ul class="pros">
+          <li>더블 마운틴 뷰 29㎡ — 침대에 누워 성산일출봉 일출을 봤다는 후기 다수</li>
+          <li>일출봉 매표소 도보 15분(0.9km) · 성산포항 도보 15~20분</li>
+          <li>무료 주차·EV 충전 2대 · 슈페리어 코너 48㎡(월풀 욕조) · 더블 오션뷰 27㎡</li>
+        </ul>
+        <p class="checkp"><span class="fl warn">솔직 체크</span> <b>주차장이 매우 협소</b>해요(호텔 약 14대, 후기에서 가장 많이 지적). 늦으면 도보 3분(300m) 공영 무료주차장을 이용하면 돼요. 시설 점수 7.9로 4곳 중 가장 낮고 샤워실 수압·방음이 아쉬웠다는 후기가 있어요. 프런트 상주가 11:00~23:00이라 이른 아침엔 직원이 없어요.</p>
+        <p><span class="fl">이동</span> 일출봉 매표소 도보 15분(0.9km) · 차 3분(1.4km) · 성산포항 도보 15~20분</p>
+        <p><span class="fl">체크인/아웃</span> 15:00 / 11:00 · 무료 주차 · EV 충전</p>
+      </div>
+      <p class="rate"><b>트립닷컴 8.6/10</b> (리뷰 190여) · 위치 9.0 · 청결 8.7 · 시설 7.9</p>
       <a class="book" href="https://www.trip.com/t/Au2b6pawlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
-    <div class="hotel">
+
+    <div class="hotel" id="h-ep12-3" data-fit="couple family" data-zone="east">
       <p class="hname">③ 해일리 풀앤스파 호텔<span class="tag">개인 스파</span></p>
-      <p class="hdesc">일출봉 차로 4분 · 개인 스파</p>
+      <p class="addrline">📍 서귀포시 성산읍 한도로 269-37 · 객실 29</p>
+      <div class="facts">
+        <p class="fit"><span class="fl">이런 분께</span> 커플·기념일 여행 · 객실 스파에서 일출을 맞이하고 싶은 분</p>
+        <ul class="pros">
+          <li>전 객실 개인 욕조(자쿠지)·전용 발코니에서 성산일출봉·우도 조망 — 위치 9.5</li>
+          <li>발코니 스파·듀플렉스 스파·풀빌라 스위트 등 객실 29개 · 야외 수영장 · 무료 셀프 주차</li>
+          <li>로비에 세탁기·건조기·스타일러·전자레인지 비치 · 카페 '해일리 카페' 운영</li>
+        </ul>
+        <p class="checkp"><span class="fl warn">솔직 체크</span> <b>조식이 없어요</b>(카페·주변 식당 이용). 프런트가 저녁 7시 전후까지만 운영해 그 이후엔 셀프 체크인이고 얼리 체크인은 안 됐다는 후기가 있어요. 일부 객실은 계단으로 올라가야 하고 수하물 보관 공간도 없어요. 야외 자쿠지·수영장은 날씨에 영향을 받고, 주변 대중교통이 불편해 렌터카 전제예요.</p>
+        <p><span class="fl">이동</span> 일출봉 매표소 차 4분(1.4km) · 도보 17분(1.0km) · 성산포항 차 5분 · 우도항 도보 약 10분</p>
+        <p><span class="fl">체크인/아웃</span> 15:00 / 11:00 · 야외 수영장 · 무료 셀프 주차</p>
+      </div>
+      <p class="rate"><b>트립닷컴 8.9/10</b> (리뷰 370여) · 위치 9.5 · 청결 9.0 · 시설 8.8</p>
       <a class="book" href="https://www.trip.com/t/4Gihk1cwlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
-    <div class="hotel">
+
+    <div class="hotel" id="h-ep12-4" data-fit="family parents" data-zone="east">
       <p class="hname">④ 휘닉스 아일랜드<span class="tag">가족 리조트</span></p>
-      <p class="hdesc">일출봉 차로 10분 · 가족 리조트</p>
+      <p class="addrline">📍 서귀포시 성산읍 섭지코지로 107</p>
+      <div class="facts">
+        <p class="fit"><span class="fl">이런 분께</span> 아이와 함께하는 가족 여행 · 섭지코지 산책과 리조트 시설까지 함께 누리고 싶은 분</p>
+        <ul class="pros">
+          <li>34평(111㎡)·54평(178㎡) 로얄룸 — 침실 2·욕실 2, 기준 4인, 온돌방 구조</li>
+          <li>사계절 온수풀 + 사우나 투숙객 무료 무제한 · 키즈 플레이 라운지</li>
+          <li>섭지코지 도보 약 10분 · 아쿠아플라넷 320m · 공항 무료 셔틀(하루 2회) · 반려견 동반(사전 요청)</li>
+        </ul>
+        <p class="checkp"><span class="fl warn">솔직 체크</span> 시설 노후화·곰팡이·냄새 언급이 있어 시설 점수 7.5로 4곳 중 가장 낮아요. 체크인 절차가 생소하고 안내가 부족했다는 후기, 부지가 넓어 동 이동이 불편하다는(비 올 때) 후기도 있어요. 수영장은 규모가 크지 않고 성수기엔 예약·웨이팅이 있어요. 일출봉까지 차로 10분이라 도보권은 아니에요.</p>
+        <p><span class="fl">이동</span> 일출봉 차 10분(5.0km) · 섭지코지 도보 약 10분 · 아쿠아플라넷 320m</p>
+        <p><span class="fl">체크인/아웃</span> 15:00~23:00 / 11:00 · 온수풀 13:00~21:00(매월 셋째 주 수요일 휴장) · 사우나 무료</p>
+      </div>
+      <p class="rate"><b>트립닷컴 8.1/10</b> (리뷰 150여) · 위치 8.9 · 청결 8.2 · 시설 7.5 · 구글 4.3(리뷰 5,000+)</p>
       <a class="book" href="https://www.trip.com/t/hYi2EBdwlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
   </section>
 
+  <!-- ===== EP.11 차귀도 ===== -->
   <section class="ep" id="ep11">
     <div class="ephead"><span class="epno">EP.11</span><h2>차귀도 · 호종단 전설</h2></div>
     <p class="epsub"><a class="yt" href="https://www.youtube.com/shorts/OELTiy3aaOI" target="_blank" rel="noopener">▶ 유튜브에서 보기</a> · 제주시 한경면</p>
-    <div class="hotel">
-      <p class="hname">미리내, 제주<span class="tag">소규모·바다뷰</span></p>
-      <p class="hdesc"><span class="addr">제주시 한경면 고산서3길 124-9</span> · 자구내포구(차귀도 유람선 선착장) 차로 4분 · 올레 12코스 1분 · 3객실 · 바비큐 · 마당에서 서쪽 바다·한라산 조망</p>
+    <div class="hotel" id="h-ep11-1" data-fit="couple family" data-zone="west">
+      <p class="hname">미리내, 제주<span class="tag">소규모·마당뷰</span></p>
+      <p class="addrline">📍 제주시 한경면 고산서3길 124-9 · 객실 3</p>
+      <div class="facts">
+        <p class="fit"><span class="fl">이런 분께</span> 조용한 마을에서 수월봉·차귀도·올레 12코스를 걸으며 쉬고 싶은 분 · 커플·혼자 여행</p>
+        <ul class="pros">
+          <li>객실 3개뿐인 한적한 농촌마을 펜션 — 청결·친절 호평(트립닷컴 10.0 · 아고다 9.2)</li>
+          <li>올레 12코스 1분 · 수월봉 도보 5~10분(뒤쪽 길) · 자구내포구(차귀도 유람선) 차 4분(2.4km)</li>
+          <li>마당·테라스에서 서쪽 바다·한라산 조망 · 바비큐(숯·석쇠, 예약) · 주방 · 무료 주차 · 고산 시내 픽업 가능</li>
+        </ul>
+        <p class="checkp"><span class="fl warn">솔직 체크</span> 걸어갈 식당·카페가 마땅치 않아요 — 사장님이 "주변 2km에 식당·슈퍼가 없다"고 미리 문자를 주니 저녁·아침은 미리 준비하거나 차로 3분 하나로마트를 이용하세요. 객실이 3개뿐이라 주말·성수기는 조기 마감되고, 2층 방은 외부 계단이에요. 반려동물은 동반할 수 없어요.</p>
+        <p><span class="fl">이동</span> 자구내포구 차 4분(2.4km) · 수월봉 차 3분(1.5km)·도보 5~10분 · 엉알해안 차 2분 · 올레 12코스 1분</p>
+        <p><span class="fl">체크인/아웃</span> 15:00 / 11:00 · 무료 주차 · 전 객실 금연</p>
+      </div>
+      <p class="rate"><b>트립닷컴 10.0/10</b> (리뷰 20여) · 아고다 9.2 · 에어비앤비 4.89(후기 440) · 구글 4.8</p>
       <a class="book" href="https://www.trip.com/t/OIL47CsAlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
       <p class="langs">다른 언어: <a href="https://www.trip.com/t/7GVb8CvAlX2" target="_blank" rel="sponsored noopener">中文</a><a href="https://www.trip.com/t/YDNaNotAlX2" target="_blank" rel="sponsored noopener">English</a></p>
     </div>
   </section>
 
+  <!-- ===== EP.10 마라도 ===== -->
   <section class="ep" id="ep10">
     <div class="ephead"><span class="epno">EP.10</span><h2>마라도 · 장군바위 전설</h2></div>
     <p class="epsub"><a class="yt" href="https://www.youtube.com/shorts/YyfaSc43Tn8" target="_blank" rel="noopener">▶ 유튜브에서 보기</a> · 서귀포시 대정읍</p>
-    <div class="hotel">
+    <div class="hotel" data-fit="couple family parents" data-zone="west">
       <p class="hname">호텔 케니 모슬포 (케니스테이 제주 모슬포)<span class="tag">가성비·신축</span></p>
       <p class="hdesc"><span class="addr">서귀포시 대정읍 하모중앙로 22</span> · 운진항 여객터미널 차로 6분(1.9km) · 2023년 개업 8층 190실 · 무료 주차 · 셀프 체크인</p>
       <a class="book" href="https://www.trip.com/t/G80SsWmAlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
@@ -123,80 +327,96 @@
     </div>
   </section>
 
+  <!-- ===== EP.9 산방산 ===== -->
   <section class="ep" id="ep9">
     <div class="ephead"><span class="epno">EP.9</span><h2>산방산 · 용머리해안</h2></div>
     <p class="epsub"><a class="yt" href="https://www.youtube.com/shorts/TnBxtB_Nxi8" target="_blank" rel="noopener">▶ 유튜브에서 보기</a> · 서귀포시 안덕면·대정읍</p>
-    <div class="hotel">
+    <div class="hotel" data-fit="family parents" data-zone="west">
       <p class="hname">① 산방산호텔<span class="tag">가족·리조트</span></p>
       <p class="hdesc"><span class="addr">서귀포시 대정읍 일주서로 2093</span> · 산방산 2.1km · 탄산온천 490m · 3성 67실 · 조식 뷔페</p>
       <a class="book" href="https://www.trip.com/t/TXhJeO3MlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
-    <div class="hotel">
+    <div class="hotel" data-fit="couple family" data-zone="west">
       <p class="hname">② 썬 앤 문 리조트<span class="tag">가족·리조트</span></p>
       <p class="hdesc"><span class="addr">서귀포시 안덕면 사계남로 102</span> · 용머리해안 1.4km · 4성 15실 · 야외 수영장·해변 셔틀</p>
       <a class="book" href="https://www.trip.com/t/HsGU4j4MlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
-    <div class="hotel">
+    <div class="hotel" id="h-ep9-3" data-fit="couple" data-zone="west">
       <p class="hname">③ 휘게호텔<span class="tag">오션뷰·감성</span></p>
-      <p class="hdesc"><span class="addr">서귀포시 대정읍 상모리 87-19</span> · 산이수동 전망대 560m · 2024년 신축 18실 · 야외 수영장</p>
+      <p class="addrline">📍 서귀포시 대정읍 상모리 87-19 · 2024년 신축 · 18실</p>
+      <div class="facts">
+        <p class="fit"><span class="fl">이런 분께</span> 바다 풍경 속에서 머무는 시간이 중요한 커플 · 산방산·송악산·사계해변 일정</p>
+        <ul class="pros">
+          <li>2024년 신축 18실 · 전 객실 오션뷰 — 청결 9.6 · 시설 9.4</li>
+          <li>5층 루프탑 온수 수영장(사전예약제) · 객실 욕조 · 지하 1층 라운지(무료 라면·커피·간식) · 공용주방</li>
+          <li>무료 전용 주차(1층·EV 충전) · 산이수동 전망대 560m · 송악산 둘레길 610m · 사계해변 차 5분</li>
+        </ul>
+        <p class="checkp"><span class="fl warn">솔직 체크</span> 무인 셀프 체크인이라 직원 상주 시간이 짧아요(2026년 10월 화재경보 오작동 때 대응이 늦었다는 후기). 욕실이 침실과 분리되지 않아 소리·물 튀김이 아쉽다는 후기도 있어요. 루프탑 수영장은 사전예약제·계절 운영이라 겨울엔 못 쓰는 경우가 있고, 공항에서 차로 약 1시간이라 렌터카가 필요해요.</p>
+        <p><span class="fl">이동</span> 산이수동 전망대 560m · 송악산 둘레길 610m · 송악산 1.3km · 사계해변 차 5분</p>
+        <p><span class="fl">체크인/아웃</span> 15:00 / 11:00 · 무인 체크인(도어 비밀번호 문자·카톡) · 무료 주차</p>
+      </div>
+      <p class="rate"><b>트립닷컴 9.4/10</b> (리뷰 150여) · 위치 9.3 · 시설 9.4 · 청결 9.6</p>
       <a class="book" href="https://www.trip.com/t/8kun566MlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
   </section>
 
+  <!-- ===== EP.6 협재 ===== -->
   <section class="ep" id="ep6">
     <div class="ephead"><span class="epno">EP.6</span><h2>협재 · 비양도</h2></div>
     <p class="epsub"><a class="yt" href="https://www.youtube.com/shorts/_eB_Ed9tF-w" target="_blank" rel="noopener">▶ 유튜브에서 보기</a> · 제주시 한림읍</p>
-    <div class="hotel">
+    <div class="hotel" data-fit="couple family" data-zone="west">
       <p class="hname">① 카이리조트 제주<span class="tag">오션뷰·감성</span></p>
       <p class="hdesc"><span class="addr">제주시 한림읍 협재리 2021-1</span> · 협재해수욕장 260m · 27실 · 야외 수영장·객실 주방</p>
       <a class="book" href="https://www.trip.com/t/oLxNkUzLlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
-    <div class="hotel">
+    <div class="hotel" data-fit="couple" data-zone="west">
       <p class="hname">② 호텔 아길라<span class="tag">오션뷰·감성</span></p>
       <p class="hdesc"><span class="addr">제주시 한림읍 협재리 1398</span> · 협재해수욕장 1.1km · 3성 29실 · 루프탑 테라스·제트욕조</p>
       <a class="book" href="https://www.trip.com/t/6mDWut0MlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
-    <div class="hotel">
+    <div class="hotel" data-fit="family parents" data-zone="west">
       <p class="hname">③ 제주 한림리조트<span class="tag">가족·리조트</span></p>
       <p class="hdesc"><span class="addr">제주시 한림읍 일주서로 5083-5</span> · 협재해수욕장 1.0km · 4성 92실 · 야외 수영장·비양도 조망</p>
       <a class="book" href="https://www.trip.com/t/0ZliP42MlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
   </section>
 
+  <!-- ===== EP.4 구엄리 ===== -->
   <section class="ep" id="ep4">
     <div class="ephead"><span class="epno">EP.4</span><h2>구엄리 돌염전</h2></div>
     <p class="epsub"><a class="yt" href="https://www.youtube.com/shorts/Zx2d5NBEvdo" target="_blank" rel="noopener">▶ 유튜브에서 보기</a> · 제주시 애월읍</p>
-    <div class="hotel">
+    <div class="hotel" data-fit="family parents" data-zone="west">
       <p class="hname">① 스탠포드호텔앤리조트 제주<span class="tag">가족·리조트</span></p>
       <p class="hdesc"><span class="addr">제주시 애월읍 애월해안로 406</span> · 구엄리 돌염전 차로 5분 · 4성 80실 · 야외 수영장(5~9월)</p>
       <a class="book" href="https://www.trip.com/t/31lMYkvLlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
-    <div class="hotel">
+    <div class="hotel" data-fit="couple family" data-zone="west">
       <p class="hname">② 탐라스테이 호텔<span class="tag">가성비</span></p>
       <p class="hdesc"><span class="addr">제주시 애월읍 애월해안로 881</span> · 구엄리 돌염전 1.5km · 4성 116실 · 오션뷰·야외 수영장·헬스장</p>
       <a class="book" href="https://www.trip.com/t/6JpJ11xLlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
-    <div class="hotel">
+    <div class="hotel" data-fit="couple" data-zone="west">
       <p class="hname">③ 마레보 비치 호텔<span class="tag">오션뷰·감성</span></p>
       <p class="hdesc"><span class="addr">제주시 애월읍 곽지1길 23</span> · 곽지해수욕장 350m · 3성 40실 · 일몰·오션뷰 테라스</p>
       <a class="book" href="https://www.trip.com/t/xjHEA9yLlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
   </section>
 
+  <!-- ===== EP.3 도두봉 ===== -->
   <section class="ep" id="ep3">
     <div class="ephead"><span class="epno">EP.3</span><h2>도두봉</h2></div>
     <p class="epsub"><a class="yt" href="https://www.youtube.com/shorts/QPGG9RXk-2g" target="_blank" rel="noopener">▶ 유튜브에서 보기</a> · 제주시</p>
-    <div class="hotel">
+    <div class="hotel" data-fit="family parents" data-zone="city">
       <p class="hname">① 호텔 시리우스<span class="tag">가족·리조트</span></p>
       <p class="hdesc"><span class="addr">제주시 도령로 133</span> · 공항 차로 5분(1.5km) · 4성 280실 · 실내 수영장·스파</p>
       <a class="book" href="https://www.trip.com/t/5EQerSrLlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
-    <div class="hotel">
+    <div class="hotel" data-fit="couple family" data-zone="city">
       <p class="hname">② 호텔 리젠트마린<span class="tag">오션뷰·감성</span></p>
       <p class="hdesc"><span class="addr">제주시 서부두2길 20</span> · 탑동광장 도보권 · 4성 327실 · 일몰·오션뷰·야외 수영장</p>
       <a class="book" href="https://www.trip.com/t/Pf8oHysLlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
     </div>
-    <div class="hotel">
+    <div class="hotel" data-fit="couple family parents" data-zone="city">
       <p class="hname">③ 신라스테이 플러스 제주 이호테우<span class="tag">오션뷰·감성</span></p>
       <p class="hdesc"><span class="addr">제주시 연대마을길 76</span> · 이호테우 해변 앞 · 2024년 신축 211실 · 바다 전망·야외 온천 수영장</p>
       <a class="book" href="https://www.trip.com/t/KohTlQuLlX2" target="_blank" rel="sponsored noopener">트립닷컴에서 최저가 확인 →</a>
@@ -214,5 +434,66 @@
     <p>[광고] 이 페이지는 트립닷컴 제휴 활동의 일환으로, 링크를 통해 예약하시면 제작자가 일정액의 수수료를 제공받습니다. 숙소 이용 조건 등 자세한 내용은 트립닷컴 예약 페이지에서 최종 확인하세요.</p>
   </footer>
 </div>
+<script>
+(function () {
+  var MSG = {
+    all: '전체 {n}곳을 보여드려요.',
+    couple: '커플·혼자 여행에 맞는 {n}곳만 골랐어요.',
+    family: '가족·아이와 함께라면 {n}곳만 골랐어요.',
+    parents: '부모님 모시고 가기 좋은 {n}곳만 골랐어요.',
+    east: '우도·성산 일정이면 {n}곳만 보세요.',
+    west: '서쪽·모슬포 일정이면 {n}곳만 보세요.'
+  };
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var hotels = Array.prototype.slice.call(document.querySelectorAll('.hotel'));
+  var secs = Array.prototype.slice.call(document.querySelectorAll('section.ep'));
+  var toc = document.querySelector('nav.toc');
+  var matrix = document.getElementById('matrix');
+  var statusEl = document.getElementById('filterStatus');
+  if (!chips.length || !hotels.length) return;
+
+  function keyOf(h) { return ' ' + h.getAttribute('data-fit') + ' ' + h.getAttribute('data-zone') + ' '; }
+  function matches(h, f) { return f === 'all' || keyOf(h).indexOf(' ' + f + ' ') > -1; }
+
+  chips.forEach(function (chip) {
+    var f = chip.getAttribute('data-filter');
+    var n = hotels.filter(function (h) { return matches(h, f); }).length;
+    var b = chip.querySelector('b');
+    if (b) b.textContent = n;
+  });
+
+  function apply(f, scroll) {
+    var shown = 0;
+    hotels.forEach(function (h) {
+      var ok = matches(h, f);
+      h.hidden = !ok;
+      if (ok) shown++;
+    });
+    secs.forEach(function (s) {
+      var count = s.querySelectorAll('.hotel').length;
+      if (!count) { s.hidden = f !== 'all'; return; }
+      s.hidden = !s.querySelector('.hotel:not([hidden])');
+    });
+    chips.forEach(function (c) {
+      var on = c.getAttribute('data-filter') === f;
+      c.classList.toggle('is-on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (matrix) matrix.hidden = !(f === 'all' || f === 'east');
+    if (toc) toc.hidden = f !== 'all';
+    if (statusEl) statusEl.textContent = (MSG[f] || MSG.all).replace('{n}', shown);
+    if (scroll) {
+      var first = null;
+      for (var i = 0; i < secs.length; i++) { if (!secs[i].hidden) { first = secs[i]; break; } }
+      if (first && first.scrollIntoView) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () { apply(c.getAttribute('data-filter'), true); });
+  });
+  apply('all', false);
+})();
+</script>
 </body>
 </html>
