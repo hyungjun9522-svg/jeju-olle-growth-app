@@ -348,6 +348,13 @@ body.cam-open{overflow:hidden;}
 .quick-top{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
 .quick-tag{display:inline-block; font-family:var(--title-font); font-size:19px; color:#fff; background:var(--orange-cta); border-radius:999px; padding:4px 14px; line-height:1.3;}
 .quick-dojang{margin-left:auto; font-size:16px; font-weight:800; color:var(--sky-deep);}
+/* v4.3.2 · 빠른 화면 도장 홍보 정보 */
+.quick-dojang-info{margin:-4px 0 12px; padding:8px 12px 6px; border:1.5px solid var(--sky-line); background:#F6FBFF; border-radius:14px;}
+.quick-dojang-info .qdi-contact{margin:0; font-size:13.5px; font-weight:800; line-height:1.5; color:var(--ink); display:flex; flex-wrap:wrap; column-gap:10px;}
+.quick-dojang-info .qdi-addr,.quick-dojang-info .qdi-phone{white-space:nowrap;}
+.quick-dojang-info .qdi-notice{margin:2px 0 0; font-size:13.5px; font-weight:700; line-height:1.45; color:var(--orange-deep); word-break:keep-all;}
+.quick-dojang-info .qdi-notice[data-empty="true"]{color:var(--sub); font-weight:600;}
+.quick-dojang-info .qdi-edit{display:block; margin-left:auto; min-height:34px; padding:2px 4px; font-size:13.5px; text-decoration:underline; color:var(--sky-deep);}
 .quick-steps{display:grid; gap:10px;}
 .quick-btn{display:flex; align-items:center; gap:14px; width:100%; min-height:86px; border-radius:22px; border:2px solid transparent; padding:10px 16px; text-align:left; cursor:pointer; color:#fff; transition:transform .07s ease; font-family:var(--body-font);}
 .quick-btn:active{transform:translateY(2px);}
@@ -490,6 +497,12 @@ details.adv .adv-body{padding-top:14px;}
           <div class="quick-top">
             <span class="quick-tag">3번이면 끝</span>
             <span class="quick-dojang" id="quickDojang">챔피언태권스쿨</span>
+          </div>
+          <!-- v4.3.2 · 현재 도장 주소·전화 한 줄 + 공지/홍보 문구 미리보기 -->
+          <div class="quick-dojang-info" id="quickDojangInfo" aria-label="도장 홍보 정보">
+            <p class="qdi-contact" id="quickDojangContact">📍 제주시 동문로 55, 3층 (건입동)  ·  📞 064-752-4234</p>
+            <p class="qdi-notice" id="quickDojangNotice">📢 신규 관원 수시 모집 · 무료 체험 문의 환영</p>
+            <button type="button" class="link-btn qdi-edit" id="btnQuickInfoEdit">홍보 정보 수정</button>
           </div>
           <div class="quick-steps">
             <button type="button" class="quick-btn q-orange" id="btnQuickCapture" data-quick="capture" data-cam-slot="single" aria-label="1단계 영상 찍기">
@@ -895,7 +908,7 @@ details.adv .adv-body{padding-top:14px;}
     <div class="layout-single">
       <section class="card">
         <div class="card-head"><span class="step blue">도</span><h2>도장 설정</h2></div>
-        <p class="hint" style="margin-top:0">도장마다 이름 · 연락처 · 엔딩 문구 · 수련생 명단이 따로 저장돼요. 바꾸면 저절로 저장됩니다.</p>
+        <p class="hint" style="margin-top:0">도장마다 이름 · 주소 · 전화번호 · 공지/홍보 문구 · 엔딩 문구 · 수련생 명단이 따로 저장돼요. 바꾸고 [저장]을 누르면 영상 엔딩·미리보기·카톡 문구에 바로 들어가요.</p>
         <div class="dojang-list" role="radiogroup" aria-label="도장 고르기" style="margin-top:12px">
           <button type="button" class="dojang-item" data-dojang="champion" role="radio" aria-checked="true"><span>챔피언태권스쿨</span><span class="check"></span></button>
           <button type="button" class="dojang-item" data-dojang="inhwa" role="radio" aria-checked="false"><span>인화태권도장</span><span class="check"></span></button>
@@ -906,14 +919,23 @@ details.adv .adv-body{padding-top:14px;}
           <input type="text" id="inpDojangName" maxlength="20" autocomplete="off">
         </label>
         <label class="field">
-          <span class="lab">연락처 <span class="opt">(선택 — 엔딩에 표시)</span></span>
-          <input type="tel" id="inpPhone" maxlength="20" inputmode="tel" placeholder="예: 064-000-0000" autocomplete="off">
+          <span class="lab">주소 <span class="opt">(엔딩 · 미리보기 · 카톡 문구에 표시)</span></span>
+          <input type="text" id="inpAddress" maxlength="60" placeholder="예: 제주시 동문로 55, 3층 (건입동)" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="lab">전화번호 <span class="opt">(엔딩 · 미리보기 · 카톡 문구에 표시)</span></span>
+          <input type="tel" id="inpPhone" maxlength="20" inputmode="tel" placeholder="예: 064-752-4234" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="lab">공지 / 홍보 한 줄 문구 <span class="opt">(이번 주 행사 · 상담 시간 · 체험 안내 등 자유 수정)</span></span>
+          <input type="text" id="inpNotice" maxlength="50" placeholder="예: 신규 관원 수시 모집 · 무료 체험 문의 환영" autocomplete="off">
         </label>
         <label class="field">
           <span class="lab">엔딩 한 줄 <span class="opt">(선택 — 엔딩에 표시)</span></span>
           <input type="text" id="inpEnding" maxlength="30" placeholder="예: 우리 아이 첫 자신감" autocomplete="off">
         </label>
-        <p class="saved-note" id="saveNote">바꾸면 자동으로 저장돼요.</p>
+        <button type="button" class="btn btn-blue" id="btnSaveDojang" style="margin-top:4px">💾 저장</button>
+        <p class="saved-note" id="saveNote">바꾸면 자동으로 저장되고, [저장]을 누르면 바로 반영돼요.</p>
       </section>
       <section class="card">
         <div class="card-head"><span class="step mint">안</span><h2>저장과 개인정보 안내</h2></div>
@@ -960,10 +982,15 @@ var COL = {
 var FONT_TITLE = "'Jua','Pretendard','Noto Sans CJK KR','Noto Sans KR','Apple SD Gothic Neo',sans-serif";
 var FONT_BODY  = "'Pretendard','Noto Sans CJK KR','Noto Sans KR','Apple SD Gothic Neo',system-ui,sans-serif";
 
+/* v4.3.2 · 도장 3곳 실제 주소·전화번호·기본 홍보/공지 문구 기본 탑재 (공공데이터·사업자등록·행안부 체육도장업 교차 확인) */
+var DOJANG_DEF_NOTICE = '신규 관원 수시 모집 · 무료 체험 문의 환영';
 var DOJANGS = [
-  {id:'champion', label:'챔피언태권스쿨', defName:'챔피언태권스쿨', defEnding:'우리 아이 첫 자신감'},
-  {id:'inhwa',    label:'인화태권도장',   defName:'인화태권도장',   defEnding:'우리 아이 첫 자신감'},
-  {id:'hanil',    label:'한일태권도본관', defName:'한일태권도본관', defEnding:'우리 아이 첫 자신감'}
+  {id:'champion', label:'챔피언태권스쿨', defName:'챔피언태권스쿨', defEnding:'우리 아이 첫 자신감',
+   defAddress:'제주시 동문로 55, 3층 (건입동)', defPhone:'064-752-4234', defNotice:DOJANG_DEF_NOTICE},
+  {id:'inhwa',    label:'인화태권도장',   defName:'인화태권도장',   defEnding:'우리 아이 첫 자신감',
+   defAddress:'제주시 고마로14길 13-1 (일도2동)', defPhone:'064-758-0620', defNotice:DOJANG_DEF_NOTICE},
+  {id:'hanil',    label:'한일태권도본관', defName:'한일태권도본관', defEnding:'우리 아이 첫 자신감',
+   defAddress:'제주시 애월읍 상하귀길 69-8', defPhone:'064-713-4358', defNotice:DOJANG_DEF_NOTICE}
 ];
 var DOJANG_IDS = DOJANGS.map(function(d){ return d.id; });
 var TOPICS = ['품새','발차기','줄넘기','겨루기','응원·예절'];
@@ -1121,7 +1148,7 @@ var store = {
 var state = {
   tab: 'make',
   dojangId: 'champion',
-  dojangName: '', phone: '', ending: '',
+  dojangName: '', phone: '', address: '', notice: '', ending: '',
   students: {},          // id -> student
   studentId: null,
   mode: 'single',        // single | compare
@@ -1158,13 +1185,54 @@ var recordsView = { filter:'active', selectedId:null };
    설정값 읽기/쓰기
 ======================================================== */
 function defDojang(id){ for(var i=0;i<DOJANGS.length;i++){ if(DOJANGS[i].id===id) return DOJANGS[i]; } return DOJANGS[0]; }
+/* v4.3.2 · 도장 기본 홍보 정보(주소·전화·공지) — 비어 있던 값만 1회 자동 보완, 사용자가 넣은 값·수련생 기록은 건드리지 않는다 */
+function dojangDefaultVal(id, field){
+  var d = defDojang(id);
+  if(field === 'phone') return d.defPhone || '';
+  if(field === 'address') return d.defAddress || '';
+  if(field === 'notice') return d.defNotice || '';
+  if(field === 'ending') return d.defEnding || '';
+  if(field === 'name') return d.defName || '';
+  return '';
+}
+function isBlankDojangVal(v){
+  if(v == null) return true;
+  var t = String(v).trim();
+  if(!t) return true;
+  if(/^예\s*[:：]/.test(t)) return true;                       /* 예전 자리표시자 문구 */
+  if(/^0\d{1,2}[- ]?0{3,4}[- ]?0{4}$/.test(t.replace(/\s+/g,''))) return true; /* 064-000-0000 같은 예시 번호 */
+  return false;
+}
+function migrateDojangInfoDefaults(){
+  if(store.get('meta:dojangInfoV432') === '1') return 0;
+  var filled = 0;
+  for(var i=0;i<DOJANGS.length;i++){
+    var d = DOJANGS[i];
+    var fields = [['phone', d.defPhone], ['address', d.defAddress], ['notice', d.defNotice]];
+    for(var j=0;j<fields.length;j++){
+      var key = 'dojang:' + d.id + ':' + fields[j][0];
+      var cur = store.get(key);
+      if(isBlankDojangVal(cur)){
+        store.set(key, fields[j][1]);
+        filled++;
+      }
+    }
+  }
+  store.set('meta:dojangInfoV432', '1');
+  return filled;
+}
+function applyDojangSettings(id){
+  var d = defDojang(id);
+  var n = store.get('dojang:'+id+':name'); state.dojangName = (n===null) ? d.defName : n;
+  var p = store.get('dojang:'+id+':phone'); state.phone = (p===null) ? d.defPhone : p;
+  var a = store.get('dojang:'+id+':address'); state.address = (a===null) ? d.defAddress : a;
+  var o = store.get('dojang:'+id+':notice'); state.notice = (o===null) ? d.defNotice : o;
+  var e = store.get('dojang:'+id+':ending'); state.ending = (e===null) ? d.defEnding : e;
+}
 function loadDojangSettings(){
   var aid = store.get('meta:activeDojang');
   state.dojangId = DOJANG_IDS.indexOf(aid) >= 0 ? aid : 'champion';
-  var d = defDojang(state.dojangId);
-  var n = store.get('dojang:'+state.dojangId+':name'); state.dojangName = (n===null) ? d.defName : n;
-  var p = store.get('dojang:'+state.dojangId+':phone'); state.phone = (p===null) ? '' : p;
-  var e = store.get('dojang:'+state.dojangId+':ending'); state.ending = (e===null) ? d.defEnding : e;
+  applyDojangSettings(state.dojangId);
 }
 function loadStudents(){
   state.students = {};
@@ -1213,6 +1281,8 @@ function snapshot(){
   return {
     dojangName: (state.dojangName || '').trim() || defDojang(state.dojangId).defName,
     phone: (state.phone || '').trim(),
+    address: (state.address || '').trim(),
+    notice: (state.notice || '').trim(),
     ending: (state.ending || '').trim(),
     /* 홍보용(도장 전체에 공개)에는 아이 이름을 넣지 않는다 */
     studentName: (st && !promo) ? st.name : qn,
@@ -2598,6 +2668,86 @@ function drawCustomLineBanner(str, cy, maxSize){
   ctx.restore();
 }
 
+/* ========================================================
+   v4.3.2 · 도장 홍보 정보(주소·전화·공지) 그리기 도우미
+======================================================== */
+function dojangContactLineOf(S){
+  var parts = [];
+  if(S.dojangName) parts.push(S.dojangName);
+  if(S.phone) parts.push(S.phone);
+  if(S.address) parts.push(S.address);
+  return parts.join(' · ');
+}
+function dojangNoticeOf(S){ return String(S.notice || '').trim(); }
+function dojangMainFooterRows(S){
+  var promo = (S.purpose === 'promo');
+  var notice = dojangNoticeOf(S);
+  var rows = [];
+  if(promo){
+    rows.push({ t: S.dojangName || '', kind: 'name' });
+    var l2 = [];
+    if(S.phone) l2.push('전화 ' + S.phone);
+    if(S.address) l2.push('주소 ' + S.address);
+    if(l2.length) rows.push({ t: l2.join('  ·  '), kind: 'sub' });
+    if(notice) rows.push({ t: '공지 · ' + notice, kind: 'notice' });
+  } else {
+    var l1 = dojangContactLineOf(S);
+    if(l1) rows.push({ t: l1, kind: 'line' });
+    if(notice) rows.push({ t: '공지 · ' + notice, kind: 'notice' });
+  }
+  return rows;
+}
+function dojangFooterH(S){
+  var rows = dojangMainFooterRows(S);
+  var promo = (S.purpose === 'promo');
+  return 20 + rows.length * (promo ? 28 : 24);
+}
+function dojangFooterCompactH(S){
+  var rows = dojangMainFooterRows(S);
+  var promo = (S.purpose === 'promo');
+  return 10 + rows.length * (promo ? 21 : 18);
+}
+/* 본편(미리보기 포함) 하단 도장 정보 바 — 일반은 작게, 홍보 토글 ON은 크게 */
+function drawDojangMainFooter(S, styleKey){
+  var rows = dojangMainFooterRows(S);
+  if(!rows.length) return;
+  var promo = (S.purpose === 'promo');
+  var dark = (styleKey === 'cinema');
+  var compact = dark;
+  var w = compact ? (W - 64) : (W - 48);
+  var x = Math.round((W - w) / 2);
+  var lineH = compact ? (promo ? 21 : 18) : (promo ? 28 : 24);
+  var padT = compact ? 5 : 10, padB = padT;
+  var h = padT + padB + rows.length * lineH;
+  var bottom = compact ? 48 : 10;
+  var y = H - bottom - h;
+  ctx.save();
+  if(dark){
+    ctx.fillStyle = 'rgba(4,6,12,.84)';
+    rr(x, y, w, h, 10); ctx.fill();
+    ctx.strokeStyle = 'rgba(243,197,110,.5)'; ctx.lineWidth = 1.5;
+    rr(x + 0.75, y + 0.75, w - 1.5, h - 1.5, 9); ctx.stroke();
+  } else {
+    ctx.save();
+    ctx.shadowColor = 'rgba(10,24,44,.16)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = 'rgba(255,255,255,.93)';
+    rr(x, y, w, h, 16); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(30,53,80,.12)'; ctx.lineWidth = 1.5;
+    rr(x + 0.75, y + 0.75, w - 1.5, h - 1.5, 15); ctx.stroke();
+  }
+  for(var i = 0; i < rows.length; i++){
+    var r = rows[i];
+    var cy = y + padT + lineH * i + lineH / 2;
+    var fs, wt, col, fam = FONT_BODY;
+    if(r.kind === 'name'){ fs = compact ? 18 : 26; wt = 900; col = dark ? '#F6D28C' : COL.ink; fam = FONT_TITLE; }
+    else if(r.kind === 'sub' || r.kind === 'line'){ fs = compact ? (promo ? 16 : 15) : 21; wt = 800; col = dark ? '#E8CFA0' : (promo ? COL.skyDeep : COL.ink); }
+    else { fs = compact ? 16 : (promo ? 21 : 19); wt = 800; col = dark ? '#F3C56E' : COL.orangeDeep; }
+    text(r.t, 360, cy, { size: fs, weight: wt, family: fam, color: col, maxW: w - 26, minSize: 11 });
+  }
+  ctx.restore();
+}
+
 /* ---------- 인트로 (밝은 스포츠, 1.0초) ---------- */
 function drawIntroBright(t, S, plan){
   var dur = plan.intro || 1000;
@@ -3003,15 +3153,20 @@ function drawEndingBright(t, S, plan){
     if(p3 > 0){
       ctx.save(); ctx.globalAlpha = clamp01(p3 * 2.2);
       var s3 = 0.72 + 0.28 * easeOutBack(p3);
-      ctx.translate(360, 690); ctx.scale(s3, s3); ctx.translate(-360, -690);
-      brightGlassBar(70, 620, 580, 140, 34, 0.97);
-      text('체험 문의 · 상담 환영', 360, 662, {size:33, weight:900, family:FONT_TITLE, color:COL.orangeDeep, maxW:500});
-      text(S.phone ? S.phone : '가까운 도장으로 문의해 주세요', 360, 720, {size:42, weight:900, family:FONT_TITLE, color:COL.ink, maxW:500});
+      var prAddr = String(S.address || '').trim(), prNotice = dojangNoticeOf(S);
+      var prH = 132 + (prAddr ? 44 : 0) + (prNotice ? 44 : 0);
+      ctx.translate(360, 610 + prH / 2); ctx.scale(s3, s3); ctx.translate(-360, -(610 + prH / 2));
+      brightGlassBar(54, 610, 612, prH, 34, 0.97);
+      text('체험 문의 · 상담 환영', 360, 646, {size:31, weight:900, family:FONT_TITLE, color:COL.orangeDeep, maxW:520});
+      text(S.phone ? S.phone : '가까운 도장으로 문의해 주세요', 360, 694, {size:42, weight:900, family:FONT_TITLE, color:COL.ink, maxW:540});
+      var pry = 742;
+      if(prAddr){ text('주소  ' + prAddr, 360, pry, {size:27, weight:800, color:COL.skyDeep, maxW:560, minSize:16}); pry += 44; }
+      if(prNotice){ text('공지  ' + prNotice, 360, pry, {size:27, weight:900, family:FONT_TITLE, color:COL.orangeDeep, maxW:560, minSize:16}); }
       ctx.restore();
-    }
-    if(S.ending){
-      var p4 = prog(t, 500, 860);
-      if(p4 > 0){ ctx.save(); ctx.globalAlpha = clamp01(p4 * 2); text(S.ending, 360, 822, {size:36, weight:800, family:FONT_TITLE, color:COL.skyDeep, maxW:580}); ctx.restore(); }
+      if(S.ending){
+        var p4 = prog(t, 500, 860);
+        if(p4 > 0){ ctx.save(); ctx.globalAlpha = clamp01(p4 * 2); text(S.ending, 360, 610 + prH + 40, {size:36, weight:800, family:FONT_TITLE, color:COL.skyDeep, maxW:580}); ctx.restore(); }
+      }
     }
   } else {
     var p3b = prog(t, 320, 700);
@@ -3022,9 +3177,20 @@ function drawEndingBright(t, S, plan){
       var p4b = prog(t, 470, 860);
       if(p4b > 0) popPill('문의 ' + S.phone, 360, 768, {h:64, padX:30, bg:'rgba(255,255,255,.95)', color:COL.ink, size:34, weight:800, maxW:600, minSize:20, border:'rgba(59,158,232,.35)', shadow:true}, 0.65 + 0.35 * easeOutBack(p4b), clamp01(p4b * 2));
     }
+    /* v4.3.2 · 일반 성장 영상 엔딩 하단에 작게: 도장명 · 전화 · 주소 + 공지/홍보 문구 */
+    var f1n = dojangContactLineOf(S), f2n = dojangNoticeOf(S);
+    if(f1n){
+      var p6 = prog(t, 560, 980);
+      if(p6 > 0){
+        ctx.save(); ctx.globalAlpha = clamp01(p6 * 1.6);
+        text(f1n, 360, f2n ? 1092 : 1112, {size:26, weight:800, color:COL.ink, maxW:640, minSize:15});
+        if(f2n) text('공지 · ' + f2n, 360, 1134, {size:24, weight:800, color:COL.orangeDeep, maxW:640, minSize:14});
+        ctx.restore();
+      }
+    }
   }
   var p5 = prog(t, 600, 1000);
-  if(p5 > 0){ outlinedText(formatDateDot(S.date), 360, 1182, {size:26, weight:700, color:'#5A6A7C', stroke:'rgba(255,255,255,.95)', lw:6, alpha:clamp01(p5)}); }
+  if(p5 > 0){ outlinedText(formatDateDot(S.date), 360, 1210, {size:26, weight:700, color:'#5A6A7C', stroke:'rgba(255,255,255,.95)', lw:6, alpha:clamp01(p5)}); }
 }
 
 /* ========================================================
@@ -3862,7 +4028,7 @@ function drawOverlaysCinema(plan, seg, S, lt, mrel, tt){
     var res = fitHeadlineLinesIn(ctx, str, 620, { maxSize: size || 40, min1: Math.round((size || 40) * 0.82), min2: Math.round((size || 40) * 0.62) });
     var n = res.lines.length, ls = res.size, gap = 8;
     var blockH = n * ls + (n - 1) * gap;
-    var bottom = H - barH - 54;
+    var bottom = H - barH - 54 - (dojangMainFooterRows(S).length ? (dojangFooterCompactH(S) + 8) : 0);
     var top = bottom - blockH + (slide || 0);
     ctx.save();
     ctx.globalAlpha = clamp01(alpha);
@@ -3984,16 +4150,42 @@ function drawEndingCinema(t, S, plan){
       ctx.restore();
     }
   }
-  var p4 = easeOut(prog(t, 520, 900));
-  if(p4 > 0 && !T.promo && S.phone){
-    ctx.save(); ctx.globalAlpha = clamp01(p4 * 1.8);
-    text('문의 ' + S.phone, 360, 826, {size:34, weight:800, color:'#F6D28C', maxW:600, minSize:20});
-    ctx.restore();
+  if(T.promo){
+    /* v4.3.2 · 홍보용: 주소·공지까지 크게 */
+    var p3c = easeOut(prog(t, 440, 820));
+    if(p3c > 0){
+      ctx.save(); ctx.globalAlpha = clamp01(p3c * 1.8);
+      ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3;
+      var cy3 = 752;
+      if(S.address){ text('주소  ' + S.address, 360, cy3, {size:32, weight:800, color:'#FFF4DE', maxW:620, minSize:18}); cy3 += 56; }
+      if(dojangNoticeOf(S)){ text('공지  ' + dojangNoticeOf(S), 360, cy3, {size:32, weight:900, family:FONT_TITLE, color:'#F6D28C', maxW:620, minSize:18}); cy3 += 56; }
+      if(S.ending) text(S.ending, 360, cy3, {size:32, weight:800, family:FONT_TITLE, color:'#F6D28C', maxW:620, minSize:18});
+      ctx.restore();
+    }
+  } else {
+    var p4 = easeOut(prog(t, 520, 900));
+    if(p4 > 0 && S.phone){
+      ctx.save(); ctx.globalAlpha = clamp01(p4 * 1.8);
+      text('문의 ' + S.phone, 360, 826, {size:34, weight:800, color:'#F6D28C', maxW:600, minSize:20});
+      ctx.restore();
+    }
+    /* v4.3.2 · 일반 엔딩 하단에 작게: 도장명 · 전화 · 주소 + 공지 */
+    var cf1 = dojangContactLineOf(S), cf2 = dojangNoticeOf(S);
+    if(cf1){
+      var p6c = prog(t, 540, 940);
+      if(p6c > 0){
+        ctx.save(); ctx.globalAlpha = clamp01(p6c * 1.8);
+        ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2;
+        text(cf1, 360, cf2 ? 1116 : 1134, {size:27, weight:800, color:'#F6D28C', maxW:640, minSize:15});
+        if(cf2) text('공지 · ' + cf2, 360, 1158, {size:25, weight:800, color:'#FFF4DE', maxW:640, minSize:14});
+        ctx.restore();
+      }
+    }
   }
   var p5 = prog(t, 640, 1000);
   if(p5 > 0){
     ctx.save(); ctx.globalAlpha = clamp01(p5);
-    v42GoldText('함께 성장해요!', 360, 1080, { size:40, maxW:600, minSize:24 });
+    v42GoldText('함께 성장해요!', 360, T.promo ? 1130 : 1062, { size:40, maxW:600, minSize:24 });
     ctx.restore();
   }
   /* 영화처럼 어둠으로 페이드아웃 */
@@ -4118,7 +4310,8 @@ function drawOverlaysAnime(plan, seg, S, lt, mrel, tt){
     var blockH = n * ls + (n - 1) * gap;
     var tagH = tag ? 54 : 0;
     var h = blockH + 46 + tagH;
-    var x0 = 44, y0 = H - 64 - h + (slide || 0);
+    var footShift = dojangMainFooterRows(S).length ? (dojangFooterH(S) + 12) : 0;
+    var x0 = 44, y0 = H - 64 - h - footShift + (slide || 0);
     ctx.save(); ctx.globalAlpha = clamp01(alpha);
     ctx.fillStyle = '#141414'; rr(x0 + 9, y0 + 9, bw, h, 22); ctx.fill();
     ctx.fillStyle = '#FFFFFF'; rr(x0, y0, bw, h, 22); ctx.fill();
@@ -4192,7 +4385,7 @@ function drawOverlaysAnime(plan, seg, S, lt, mrel, tt){
     var f3 = clamp01(prog(lt, 140, 480));
     if(f3 > 0){
       ctx.save(); ctx.globalAlpha = f3;
-      v42ComicText(T.dojang + ' · ' + T.dateD, 360, 1150, { size:28, maxW:620, minSize:20, fill:'#FFFFFF', outline:'#141414', lw:9, alpha:f3 });
+      v42ComicText(T.dojang + ' · ' + T.dateD, 360, T.promo ? 1120 : 1150, { size:28, maxW:620, minSize:20, fill:'#FFFFFF', outline:'#141414', lw:9, alpha:f3 });
       ctx.restore();
     }
   }
@@ -4243,8 +4436,12 @@ function drawEndingAnime(t, S, plan){
   var p3 = easeOut(prog(t, 300, 680));
   if(p3 > 0){
     if(T.promo){
-      v42ComicText(S.phone ? ('체험 문의 · ' + S.phone) : '우리 도장에서 만나요!', 360, 700 + (1 - p3) * 20, { size:50, maxW:640, minSize:30, fill:'#FFFFFF', outline:'#141414', lw:14, shadow:'#E2570A', alpha:clamp01(p3 * 1.8) });
-      v42ComicText(S.ending || '입관 동의된 홍보용 영상', 360, 800, { size:34, maxW:620, minSize:22, fill:'#FFF23A', outline:'#141414', lw:10, alpha:clamp01(p3 * 1.8) });
+      v42ComicText(S.phone ? ('체험 문의 · ' + S.phone) : '우리 도장에서 만나요!', 360, 692 + (1 - p3) * 20, { size:48, maxW:640, minSize:30, fill:'#FFFFFF', outline:'#141414', lw:14, shadow:'#E2570A', alpha:clamp01(p3 * 1.8) });
+      /* v4.3.2 · 홍보용: 주소·공지까지 크게 */
+      var ay3 = 750;
+      if(S.address){ v42ComicText('주소  ' + S.address, 360, ay3, { size:32, maxW:630, minSize:20, fill:'#FFFFFF', outline:'#141414', lw:11, alpha:clamp01(p3 * 1.8) }); ay3 += 52; }
+      if(dojangNoticeOf(S)){ v42ComicText('공지  ' + dojangNoticeOf(S), 360, ay3, { size:32, maxW:630, minSize:20, fill:'#FFF23A', outline:'#141414', lw:11, alpha:clamp01(p3 * 1.8) }); ay3 += 52; }
+      v42ComicText(S.ending || '입관 동의된 홍보용 영상', 360, ay3, { size:32, maxW:620, minSize:20, fill:'#FFF23A', outline:'#141414', lw:10, alpha:clamp01(p3 * 1.8) });
     } else {
       if(S.ending) v42ComicText(S.ending, 360, 706 + (1 - p3) * 20, { size:46, maxW:630, minSize:26, fill:'#FFFFFF', outline:'#141414', lw:13, shadow:'#E2570A', alpha:clamp01(p3 * 1.8) });
       if(S.phone){
@@ -4256,7 +4453,18 @@ function drawEndingAnime(t, S, plan){
   var p4 = prog(t, 440, 820);
   if(p4 > 0){
     var bs = 0.6 + 0.4 * easeOutBack(clamp01(p4));
-    v42AnimeBurst(590, 950, 92, 'BEST!', '성장 순간', bs, -0.12, clamp01(p4 * 2.4));
+    v42AnimeBurst(590, T.promo ? 1010 : 950, 92, 'BEST!', '성장 순간', bs, -0.12, clamp01(p4 * 2.4));
+  }
+  if(!T.promo){
+    /* v4.3.2 · 일반 엔딩 하단에 작게: 도장명 · 전화 · 주소 + 공지 */
+    var af1 = dojangContactLineOf(S), af2 = dojangNoticeOf(S);
+    if(af1){
+      var p6a = prog(t, 500, 900);
+      if(p6a > 0){
+        v42ComicText(af1, 360, af2 ? 1070 : 1086, { size:27, maxW:640, minSize:16, fill:'#FFFFFF', outline:'#141414', lw:9, alpha:clamp01(p6a * 1.8) });
+        if(af2) v42ComicText('공지 · ' + af2, 360, 1116, { size:25, maxW:640, minSize:15, fill:'#FFF23A', outline:'#141414', lw:9, alpha:clamp01(p6a * 1.8) });
+      }
+    }
   }
   var p5 = prog(t, 560, 900);
   if(p5 > 0) v42ComicText(formatDateDot(S.date), 360, 1186, { size:30, maxW:600, minSize:22, fill:'#FFFFFF', outline:'#141414', lw:9, alpha:clamp01(p5 * 1.8) });
@@ -4544,12 +4752,33 @@ function drawEnding3D(t, S, plan){
       pill(line3, 360, 700, {h:70, padX:34, bg:'rgba(8,12,40,.86)', color:'#4DF5D0', size:40, weight:900, maxW:620, minSize:24, border:'rgba(77,245,208,.95)', bw:3});
       ctx.restore();
     }
+    if(T.promo){
+      /* v4.3.2 · 홍보용: 주소·공지까지 크게 */
+      var d3y = 760;
+      ctx.save(); ctx.globalAlpha = clamp01(p3 * 1.8);
+      if(S.address){ text('주소  ' + S.address, 360, d3y, {size:30, weight:800, color:'#FFFFFF', maxW:640, minSize:17, shadow:{color:'rgba(63,216,255,.95)', blur:16, y:0}}); d3y += 50; }
+      if(dojangNoticeOf(S)){ text('공지  ' + dojangNoticeOf(S), 360, d3y, {size:30, weight:900, family:FONT_TITLE, color:'#4DF5D0', maxW:640, minSize:17, shadow:{color:'rgba(7,11,34,.9)', blur:10, y:0}}); }
+      ctx.restore();
+    }
+  }
+  if(!T.promo){
+    /* v4.3.2 · 일반 엔딩 하단에 작게: 도장명 · 전화 · 주소 + 공지 */
+    var df1 = dojangContactLineOf(S), df2 = dojangNoticeOf(S);
+    if(df1){
+      var p6d = prog(t, 540, 940);
+      if(p6d > 0){
+        ctx.save(); ctx.globalAlpha = clamp01(p6d * 1.8);
+        text(df1, 360, df2 ? 1006 : 1024, {size:27, weight:800, color:'#FFFFFF', maxW:640, minSize:15, shadow:{color:'rgba(63,216,255,.9)', blur:14, y:0}});
+        if(df2) text('공지 · ' + df2, 360, 1048, {size:25, weight:800, color:'#4DF5D0', maxW:640, minSize:15});
+        ctx.restore();
+      }
+    }
   }
   /* LEVEL UP 게이지 (가득 참) */
   var p4 = easeOut(prog(t, 460, 860));
   if(p4 > 0){
     ctx.save(); ctx.globalAlpha = clamp01(p4 * 1.6);
-    var gx = 110, gy = 800, gw = W - 220, gh = 20;
+    var gx = 110, gy = T.promo ? 880 : 800, gw = W - 220, gh = 20;
     ctx.fillStyle = 'rgba(10,16,44,.75)'; rr(gx, gy, gw, gh, 10); ctx.fill();
     ctx.strokeStyle = 'rgba(63,216,255,.9)'; ctx.lineWidth = 2.5; rr(gx + 1, gy + 1, gw - 2, gh - 2, 9); ctx.stroke();
     var gg = ctx.createLinearGradient(gx, 0, gx + gw, 0);
@@ -4565,7 +4794,7 @@ function drawEnding3D(t, S, plan){
   if(p5 > 0){
     ctx.save(); ctx.globalAlpha = clamp01(p5);
     ctx.font = fontOf(26, 800, FONT_BODY); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(190,225,255,.9)'; ctx.fillText(formatDateDot(S.date), 360, 1150);
+    ctx.fillStyle = 'rgba(190,225,255,.9)'; ctx.fillText(formatDateDot(S.date), 360, T.promo ? 1180 : 1150);
     ctx.restore();
   }
   var fo = prog(t, dur - 160, dur);
@@ -5163,6 +5392,8 @@ function drawFrame(plan, S, t){
       drawMainBase(f.seg, f.lt, S);
       drawMainOverlays(tt / plan.total, S, f.seg.badge || null);
     }
+    /* v4.3.2 · 본편(미리보기 포함) 하단에 도장명 · 전화 · 주소 + 공지/홍보 문구 */
+    drawDojangMainFooter(S, plan.style);
     return;
   }
   var et = tt - mainEnd;
@@ -6553,6 +6784,16 @@ function fileName(){
   var base = parts.join('_').replace(/[_.]+$/g, '').slice(0, 96);
   return base + '.' + (result ? result.ext : 'mp4');
 }
+/* v4.3.2 · 공유 문구 하단 도장 정보 블록: 도장명 / 📍 주소 / 📞 전화 / 📢 공지·홍보 문구 */
+function dojangContactBlock(S){
+  S = S || snapshot();
+  var lines = [];
+  if(S.address) lines.push('📍 ' + S.address);
+  if(S.phone) lines.push('📞 ' + S.phone);
+  if(S.notice) lines.push('📢 ' + S.notice);
+  if(!lines.length) return '';
+  return '\n\n[' + (S.dojangName || '') + ']\n' + lines.join('\n');
+}
 function buildKakaoText(S0){
   var S = S0 || snapshot();
   var who = S.studentName;
@@ -6568,17 +6809,18 @@ function buildKakaoText(S0){
     if(S.contestScore) cl.push('스코어 ' + S.contestScore);
     if(cl.length) contestLine = cl.join(' · ') + '\n';
   }
+  var out;
   if(S.purpose === 'promo'){
-    return '[' + S.dojangName + ']\n' + dateShort + ' ' + topic + ' 수련 현장 🥋\n아이들의 열정 가득한 도장 이야기를 담았어요. 작은 성장의 순간을 함께 응원해 주세요!' + (S.phone ? ('\n체험 문의 ' + S.phone) : '');
+    out = '[' + S.dojangName + ']\n' + dateShort + ' ' + topic + ' 수련 현장 🥋\n아이들의 열정 가득한 도장 이야기를 담았어요. 작은 성장의 순간을 함께 응원해 주세요!' + (S.phone ? ('\n체험 문의 ' + S.phone) : '');
+  } else if(S.modeType === 'compare'){
+    out = '[' + S.dojangName + ']\n' + (who ? who + '의 ' : '') + topic + ' 비포·애프터 💙\n처음 시작했을 때와 오늘의 모습을 비교해 보세요. 꾸준히 노력해 온 시간이 멋진 변화로 이어졌습니다!';
+  } else if(hasContest){
+    out = '[' + S.dojangName + ']\n' + (who ? who + ' · ' : '') + topic + ' 대회 하이라이트 🏅\n' + contestLine + dateShort + ' 대회에서 보여준 멋진 경기 모습입니다. 우리 아이의 소중한 도전과 순간을 함께 나눕니다!';
+  } else {
+    var modeTag = (mode === 'cinema') ? ' 🎬' : (mode === 'anime') ? ' ⚡' : (mode === 'cyber3d') ? ' 🕹️' : '';
+    out = '[' + S.dojangName + ']\n' + (who ? (who + '의 ' + topic + ' 성장 기록') : ('오늘의 ' + topic + ' 성장 기록')) + ' 💙\n' + (who ? (who + ', 오늘 정말 멋졌어요!\n') : '') + '작은 성장의 순간을 함께 응원해 주세요 🥋' + modeTag;
   }
-  if(S.modeType === 'compare'){
-    return '[' + S.dojangName + ']\n' + (who ? who + '의 ' : '') + topic + ' 비포·애프터 💙\n처음 시작했을 때와 오늘의 모습을 비교해 보세요. 꾸준히 노력해 온 시간이 멋진 변화로 이어졌습니다!';
-  }
-  if(hasContest){
-    return '[' + S.dojangName + ']\n' + (who ? who + ' · ' : '') + topic + ' 대회 하이라이트 🏅\n' + contestLine + dateShort + ' 대회에서 보여준 멋진 경기 모습입니다. 우리 아이의 소중한 도전과 순간을 함께 나눕니다!';
-  }
-  var modeTag = (mode === 'cinema') ? ' 🎬' : (mode === 'anime') ? ' ⚡' : (mode === 'cyber3d') ? ' 🕹️' : '';
-  return '[' + S.dojangName + ']\n' + (who ? (who + '의 ' + topic + ' 성장 기록') : ('오늘의 ' + topic + ' 성장 기록')) + ' 💙\n' + (who ? (who + ', 오늘 정말 멋졌어요!\n') : '') + '작은 성장의 순간을 함께 응원해 주세요 🥋' + modeTag;
+  return out + dojangContactBlock(S);
 }
 function showResult(){
   var rv = $('#resultVideo');
@@ -7113,8 +7355,8 @@ function exportBackup(){
   for(var i=0;i<DOJANG_IDS.length;i++){
     var id = DOJANG_IDS[i];
     var d = defDojang(id);
-    var n = store.get('dojang:'+id+':name'); var p = store.get('dojang:'+id+':phone'); var e = store.get('dojang:'+id+':ending');
-    data.dojangs[id] = { name: n===null?d.defName:n, phone: p===null?'':p, ending: e===null?d.defEnding:e };
+    var n = store.get('dojang:'+id+':name'); var p = store.get('dojang:'+id+':phone'); var ad = store.get('dojang:'+id+':address'); var no = store.get('dojang:'+id+':notice'); var e = store.get('dojang:'+id+':ending');
+    data.dojangs[id] = { name: n===null?d.defName:n, phone: p===null?d.defPhone:p, address: ad===null?d.defAddress:ad, notice: no===null?d.defNotice:no, ending: e===null?d.defEnding:e };
   }
   var keys = store.keys();
   for(var k=0;k<keys.length;k++){
@@ -7147,7 +7389,11 @@ function importBackupText(txt){
       var dj = data.dojangs[did];
       if(!dj) continue;
       if(typeof dj.name === 'string' && dj.name) { store.set('dojang:'+did+':name', dj.name.slice(0,20)); nd++; }
-      if(typeof dj.phone === 'string') { store.set('dojang:'+did+':phone', dj.phone.slice(0,20)); }
+      /* v4.3.2 · 구버전 백업의 빈 전화번호는 기본값으로, 주소·공지는 값이 있을 때만 복원 */
+      var impPhone = (typeof dj.phone === 'string' && !isBlankDojangVal(dj.phone)) ? dj.phone.slice(0,20) : dojangDefaultVal(did, 'phone');
+      store.set('dojang:'+did+':phone', impPhone);
+      if(typeof dj.address === 'string' && !isBlankDojangVal(dj.address)) store.set('dojang:'+did+':address', dj.address.slice(0,60));
+      if(typeof dj.notice === 'string' && !isBlankDojangVal(dj.notice)) store.set('dojang:'+did+':notice', dj.notice.slice(0,50));
       if(typeof dj.ending === 'string') { store.set('dojang:'+did+':ending', dj.ending.slice(0,30)); }
     }
   }
@@ -8304,6 +8550,10 @@ function buildPromoText(S0){
   lines.push('🥋 ' + S.dojangName + ' · ' + S.topic + ' ' + modeWord);
   lines.push(formatDateShort(S.date) + ' 오늘도 한 걸음 성장했어요!');
   if(S.purpose === 'promo' && S.phone) lines.push('체험 문의 ' + S.phone);
+  /* v4.3.2 · 도장 주소·전화·공지/홍보 문구 자동 포함 */
+  if(S.address) lines.push('📍 ' + S.address);
+  if(S.phone) lines.push('📞 ' + S.phone);
+  if(S.notice) lines.push('📢 ' + S.notice);
   lines.push('');
   lines.push(tags.join(' '));
   return lines.join('\n');
@@ -8697,13 +8947,55 @@ function switchTab(name){
 function syncDojangLine(){
   var nm = (state.dojangName || '').trim() || defDojang(state.dojangId).defName;
   $('#dojangNameLine').textContent = nm;
+  var qd = $('#quickDojang'); if(qd) qd.textContent = nm;
+}
+/* v4.3.2 · 현재 도장 홍보 정보(이름·주소·전화·공지·엔딩) */
+function currentDojangInfo(){
+  var d = defDojang(state.dojangId);
+  return {
+    id: state.dojangId,
+    name: (state.dojangName || '').trim() || d.defName,
+    address: String(state.address || '').trim(),
+    phone: String(state.phone || '').trim(),
+    notice: String(state.notice || '').trim(),
+    ending: String(state.ending || '').trim()
+  };
+}
+function syncDojangInfoQuick(){
+  var inf = currentDojangInfo();
+  var c = $('#quickDojangContact');
+  if(c) c.innerHTML = '<span class="qdi-addr">📍 ' + esc(inf.address || '주소를 넣어 주세요') + '</span> <span class="qdi-phone">📞 ' + esc(inf.phone || '전화번호를 넣어 주세요') + '</span>';
+  var n = $('#quickDojangNotice');
+  if(n){ n.textContent = inf.notice ? ('📢 ' + inf.notice) : '📢 공지·홍보 문구를 넣어 보세요'; n.setAttribute('data-empty', inf.notice ? 'false' : 'true'); }
+  var qd = $('#quickDojang'); if(qd) qd.textContent = inf.name;
 }
 function syncDojangInputs(){
   $('#inpDojangName').value = state.dojangName;
+  if($('#inpAddress')) $('#inpAddress').value = state.address;
   $('#inpPhone').value = state.phone;
+  if($('#inpNotice')) $('#inpNotice').value = state.notice;
   $('#inpEnding').value = state.ending;
   $$('.dojang-item').forEach(function(b){ b.setAttribute('aria-checked', b.getAttribute('data-dojang') === state.dojangId ? 'true' : 'false'); });
   $('#recFilterActive').textContent = defDojang(state.dojangId).label;
+  syncDojangInfoQuick();
+}
+/* v4.3.2 · [저장] 버튼: 입력칸 값을 다듬어 바로 저장하고 미리보기·엔딩·공유 문구에 반영 */
+function saveDojangSettingsNow(){
+  if(renderState.busy){ toast('영상은 만드는 중에는 바꿀 수 없어요. 끝나면 저장해 주세요.'); return; }
+  function val(sel){ var el = $(sel); return el ? String(el.value == null ? '' : el.value) : ''; }
+  var nm = val('#inpDojangName').trim().slice(0,20) || defDojang(state.dojangId).defName;
+  var ad = val('#inpAddress').trim().slice(0,60);
+  var ph = val('#inpPhone').trim().slice(0,20);
+  var no = val('#inpNotice').trim().slice(0,50);
+  var en = val('#inpEnding').trim().slice(0,30);
+  state.dojangName = nm; state.address = ad; state.phone = ph; state.notice = no; state.ending = en;
+  store.set('dojang:' + state.dojangId + ':name', nm);
+  store.set('dojang:' + state.dojangId + ':address', ad);
+  store.set('dojang:' + state.dojangId + ':phone', ph);
+  store.set('dojang:' + state.dojangId + ':notice', no);
+  store.set('dojang:' + state.dojangId + ':ending', en);
+  syncDojangInputs(); syncDojangLine(); markSaved(); updateMakeState(); schedulePreview();
+  toast('‘' + defDojang(state.dojangId).label + '’ 도장 정보를 저장했어요. 엔딩·미리보기·카톡 문구에 바로 들어가요.', 3200);
 }
 function selectDojang(id){
   if(renderState.busy){ toast('영상을 만드는 중에는 바꿀 수 없어요.'); return; }
@@ -8712,9 +9004,7 @@ function selectDojang(id){
   state.dojangId = id;
   store.set('meta:activeDojang', id);
   var d = defDojang(id);
-  var n = store.get('dojang:' + id + ':name'); state.dojangName = (n === null) ? d.defName : n;
-  var p = store.get('dojang:' + id + ':phone'); state.phone = (p === null) ? '' : p;
-  var e = store.get('dojang:' + id + ':ending'); state.ending = (e === null) ? d.defEnding : e;
+  applyDojangSettings(id);
   if(state.studentId && (!state.students[state.studentId] || state.students[state.studentId].dojang !== id)){
     state.studentId = null;
   }
@@ -8747,6 +9037,11 @@ function bindEvents(){
     b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab-btn')); });
   });
   $('#btnGoSettings').addEventListener('click', function(){ switchTab('settings'); });
+  var bqi = $('#btnQuickInfoEdit');
+  if(bqi) bqi.addEventListener('click', function(){
+    switchTab('settings');
+    try{ var a0 = $('#inpAddress'); if(a0) a0.scrollIntoView({ block:'center' }); }catch(e){}
+  });
 
   /* 도장 설정 */
   $$('.dojang-item').forEach(function(b){
@@ -8757,16 +9052,30 @@ function bindEvents(){
     store.set('dojang:' + state.dojangId + ':name', state.dojangName);
     syncDojangLine(); markSaved(); schedulePreview();
   });
+  var inpAddr = $('#inpAddress');
+  if(inpAddr) inpAddr.addEventListener('input', function(){
+    state.address = this.value.slice(0,60);
+    store.set('dojang:' + state.dojangId + ':address', state.address);
+    syncDojangInfoQuick(); markSaved(); schedulePreview();
+  });
   $('#inpPhone').addEventListener('input', function(){
     state.phone = this.value.slice(0,20);
     store.set('dojang:' + state.dojangId + ':phone', state.phone);
-    markSaved(); schedulePreview();
+    syncDojangInfoQuick(); markSaved(); schedulePreview();
+  });
+  var inpNot = $('#inpNotice');
+  if(inpNot) inpNot.addEventListener('input', function(){
+    state.notice = this.value.slice(0,50);
+    store.set('dojang:' + state.dojangId + ':notice', state.notice);
+    syncDojangInfoQuick(); markSaved(); schedulePreview();
   });
   $('#inpEnding').addEventListener('input', function(){
     state.ending = this.value.slice(0,30);
     store.set('dojang:' + state.dojangId + ':ending', state.ending);
     markSaved(); schedulePreview();
   });
+  var btnSaveD = $('#btnSaveDojang');
+  if(btnSaveD) btnSaveD.addEventListener('click', function(){ saveDojangSettingsNow(); });
 
   /* 수련생 칩 */
   $('#stuChips').addEventListener('click', function(ev){
@@ -9037,6 +9346,7 @@ function init(){
   slots.before.el = document.getElementById('vid-before');
   slots.after.el = document.getElementById('vid-after');
 
+  try{ migrateDojangInfoDefaults(); }catch(e){}
   loadDojangSettings();
   loadStudents();
   migrateLegacyState();
@@ -9119,6 +9429,16 @@ function init(){
   window.__dg = { state: state, slots: slots, makeVideo: makeVideo, renderRecords: renderRecords, switchTab: switchTab, isTainted: function(){ return assetsTainted; },
     cam: cam, openCamera: openCamera, camStopRec: camStopRec, camStartRec: camStartRec, fileName: fileName,
     getCamTracks: function(){ return camLastStream ? camLastStream.getTracks().map(function(t){ return { kind:t.kind, state:t.readyState }; }) : null; } };
+  window.__dg.dojangInfo = function(){
+    var inf = currentDojangInfo();
+    var c = $('#quickDojangContact'), n = $('#quickDojangNotice');
+    inf.quickContact = c ? c.textContent : '';
+    inf.quickNotice = n ? n.textContent : '';
+    inf.inputs = { name: ($('#inpDojangName')||{}).value, address: ($('#inpAddress')||{}).value, phone: ($('#inpPhone')||{}).value, notice: ($('#inpNotice')||{}).value, ending: ($('#inpEnding')||{}).value };
+    return inf;
+  };
+  window.__dg.saveDojangSettingsNow = saveDojangSettingsNow;
+  window.__dg.migrateDojangInfoDefaults = migrateDojangInfoDefaults;
   window.__dg.photoInfo = function(){ return { count: photoList.length, busy: photoBusy, dims: photoList.map(function(p){ return [p.w, p.h, p.origW, p.origH]; }), srcBytes: photoList.map(function(p){ return p.w * p.h * 4; }) }; };
   window.__dg.addPhotoFiles = addPhotoFiles;
   window.__dg.clearPhotoList = clearPhotoList;
