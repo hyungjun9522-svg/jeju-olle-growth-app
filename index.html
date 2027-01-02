@@ -449,6 +449,19 @@ details.adv .adv-body{padding-top:14px;}
 .photo-loading{display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--sub); font-weight:700;}
 .quick-extra{flex-wrap:wrap;}
 .quick-extra #btnQuickPhotos{flex:1 1 200px; background:#6D28D9; color:#fff; border-color:#4C1D95;}
+/* ---------- v4.3.1 · 사진 트레이 바로 표시 + 한 장씩 골라도 누적 ---------- */
+.quick-photo-hint{margin:8px 2px 0; font-size:13px; line-height:1.45; color:var(--sub); font-weight:700; text-align:center;}
+.quick-photo-tray{margin-top:10px; border:2px solid #C4B5FD; background:#F5F3FF; border-radius:16px; padding:10px 10px 8px;}
+.quick-photo-tray[hidden]{display:none;}
+.qt-head{display:flex; flex-direction:column; gap:6px;}
+.qt-count{display:block; font-size:16px; font-weight:900; color:#4C1D95; line-height:1.4;}
+.qt-btns{display:flex; gap:8px; flex-wrap:wrap;}
+.qt-btn{border:2px solid #8B5CF6; background:#fff; color:#4C1D95; border-radius:12px; min-height:42px; padding:6px 12px; font-size:14.5px; font-weight:900; cursor:pointer; font-family:inherit;}
+.qt-btn.qt-add{flex:1 1 150px; background:#6D28D9; color:#fff; border-color:#4C1D95;}
+.qt-btn.qt-clear{border-color:#F3B4B4; color:#B42318;}
+.qt-btn:disabled{opacity:.55;}
+.quick-photo-tray .qt-grid{margin-top:9px; grid-template-columns:repeat(auto-fill,minmax(68px,1fr)); max-height:212px;}
+.quick-photo-tray .photo-idx{background:rgba(76,29,149,.9);}
 </style>
 </head>
 <body>
@@ -538,6 +551,18 @@ details.adv .adv-body{padding-top:14px;}
             <button type="button" class="btn btn-ghost small" id="btnQuickGallery">🖼️ 갤러리에서 고르기</button>
             <button type="button" class="btn btn-photo small" id="btnQuickPhotos">📸 사진으로 만들기</button>
             <button type="button" class="link-btn quick-sum-btn" id="btnQuickOpenAdv">이름·주제 바꾸기 ▾</button>
+          </div>
+          <!-- v4.3.1 · 사진 트레이(보라색 버튼 바로 아래) + 인앱 안내 1줄 -->
+          <p class="quick-photo-hint" id="quickPhotoHint">여러 장이면 한 번에 담겨요 · 한 장씩 골라도 계속 이어 붙어요</p>
+          <div class="quick-photo-tray" id="quickPhotoTray" hidden aria-live="polite">
+            <div class="qt-head">
+              <b class="qt-count" id="qtCount">✅ 0장 선택됨</b>
+              <div class="qt-btns">
+                <button type="button" class="qt-btn qt-add" id="qtAddMore">+ 사진 더 추가</button>
+                <button type="button" class="qt-btn qt-clear" id="qtClearAll">모두 지우기</button>
+              </div>
+            </div>
+            <div class="photo-grid qt-grid" id="qtGrid"></div>
           </div>
           <p class="quick-summary" id="quickSummary">챔피언태권스쿨 · 이름 없이 · 일반</p>
         </section>
@@ -655,7 +680,7 @@ details.adv .adv-body{padding-top:14px;}
             <div class="photo-head"><b>📸 사진으로도 영상 만들기</b><small>사진을 고르면 자동으로 켄번즈 릴스가 돼요 · 최대 50장 · 기기 밖으로 나가지 않아요</small></div>
             <div class="photo-btns">
               <label class="btn btn-photo" id="btnPickPhotos">📸 사진 고르기 (여러 장)
-                <input type="file" accept="image/*" multiple class="sr-file" id="filePhotos">
+                <input type="file" accept="image/*" multiple class="sr-file" id="photoFileInput" aria-label="사진 고르기 (여러 장)">
               </label>
               <button type="button" class="btn btn-ghost small" id="btnPhotoClear" hidden>사진 모두 지우기</button>
             </div>
@@ -1362,6 +1387,7 @@ function syncV4ModeUI(){
     var whoNow = (st && state.purpose !== 'promo') ? (st.name + ' 영상 · ') : '이름 없이 · ';
     if(isResultFresh()) qss.textContent = '완성! 누르면 바로 보내요';
     else if(locked) qss.textContent = '촬영·홍보 동의 체크가 필요해요';
+    else if(isPhotoMode() && !photoBusy) qss.textContent = '사진 ' + photoList.length + '장 준비됨 · 누르면 영상으로 만들어요';
     else if(needSingle || needBefore || needAfter) qss.textContent = '1번 찍기가 먼저예요';
     else if(renderState.busy) qss.textContent = '만드는 중이에요';
     else qss.textContent = whoNow + '만들면 바로 보낼 수 있어요';
@@ -5229,8 +5255,20 @@ function drawPreview(){
   if(!sec || sec.getAttribute('data-state') !== 'idle') return;
   /* 1080p로 만들다 만 캔버스를 미리보기용 논리 크기(720×1280)로 되돌린다 */
   if(canvas.width !== W || canvas.height !== H){ try{ canvas.width = W; canvas.height = H; }catch(e){} }
-  var plan = computePlan(true);
-  drawFrame(plan, snapshot(), plan.previewMs);
+  /* v4.3.1: 사진이 1장 이상 담겨 있으면 샘플 장면 대신 실제 올린 첫 번째 사진으로 바로 갱신 */
+  var hasPhotos = (typeof photoList !== 'undefined' && photoList && photoList.length > 0);
+  var plan = hasPhotos ? computePlan(false) : computePlan(true);
+  var pt = plan.previewMs;
+  if(hasPhotos && plan.photo){
+    pt = plan.intro + Math.min(280, Math.max(60, Math.round((plan.photoSlotMs || 1000) * 0.2)));
+  }
+  drawFrame(plan, snapshot(), pt);
+  var cap = $('#stageCaption');
+  if(cap){
+    cap.textContent = (hasPhotos && plan.photo)
+      ? ('올린 사진 중 첫 번째 사진이에요 · 사진 ' + photoList.length + '장이 올린 순서대로 영상에 나와요.')
+      : '도장 · 이름 · 주제를 바꾸면 이 화면이 바로 바뀌어요.';
+  }
 }
 
 /* ========================================================
@@ -7565,6 +7603,12 @@ var photoBusy = false;
 var photoScratchEl = null, photoScratchScale = 0;
 
 function isPhotoMode(){ return photoList.length > 0; }
+/* v4.3.1: 카카오톡·피클 미니앱 같은 인앱 WebView 감지 (사진이 한 장씩만 골라질 때 크롬 여는 법 안내) */
+function isInAppWebView(){
+  var ua = '';
+  try{ ua = navigator.userAgent || ''; }catch(e){}
+  return /; wv\)| wv\)|KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|Pickle/i.test(ua);
+}
 function photoSig(){
   if(!photoList.length) return '';
   var out = 'ph' + photoList.length + ':';
@@ -7634,7 +7678,8 @@ function addPhotoFiles(fileList){
     seq = seq.then(function(){
       return loadPhotoFile(f).then(function(item){
         if(item){ photoList.push(item); added++; } else { failed++; }
-        if(added % 4 === 0) updatePhotoUI();
+        /* v4.3.1: 한 장씩 골라도 담기는 즉시 트레이·썸네일을 바로 갱신 */
+        updatePhotoUI();
       });
     });
   });
@@ -7642,19 +7687,54 @@ function addPhotoFiles(fileList){
     photoBusy = false;
     updatePhotoUI(); updateMakeState(); updateLenNote(); schedulePreview();
     if(added){
-      if(slots.single.file || slots.before.file || slots.after.file) toast('사진 ' + added + '장을 담았어요. 사진으로 영상을 만들어요!', 3200);
-      else toast('사진 ' + added + '장을 담았어요!' + (failed ? (' (' + failed + '장은 열 수 없었어요)') : ''), 2800);
+      /* v4.3.1: 사진 선택 직후 토스트 — 예) "사진 1장 추가됨 · 총 3장 (계속 눌러 더 넣을 수 있어요)" */
+      var totalPh = photoList.length;
+      var tmsg = '사진 ' + added + '장 추가됨 · 총 ' + totalPh + '장' + (failed ? (' (' + failed + '장은 열 수 없었어요)') : '');
+      tmsg += (totalPh >= PHOTO_MAX) ? (' · 최대 ' + PHOTO_MAX + '장 모두 담았어요') : ' (계속 눌러 더 넣을 수 있어요)';
+      toast(tmsg, 3200);
     } else {
       toast('사진을 열지 못했어요. 다른 사진으로 골라 주세요.', 3200);
     }
   });
+}
+function photoCountLine(){
+  var n = photoList.length;
+  if(!n) return '✅ 0장 선택됨';
+  var slotSec = photoSlotSec(n);
+  var estBody = n * slotSec;
+  return '✅ ' + n + '장 선택됨 (본편 약 ' + estBody.toFixed(1) + '초)' + (photoBusy ? ' · 불러오는 중…' : '');
+}
+/* v4.3.1: 보라색 [📸 사진으로 만들기] 버튼 바로 아래 라이브 트레이 — 담기는 즉시 표시 */
+function updateQuickPhotoTray(){
+  var tray = $('#quickPhotoTray'), cnt = $('#qtCount'), grid = $('#qtGrid'), addBtn = $('#qtAddMore');
+  if(!tray || !cnt || !grid) return;
+  var n = photoList.length;
+  var show = (n > 0 || photoBusy);
+  tray.hidden = !show;
+  if(!show){
+    cnt.textContent = photoCountLine(); grid.innerHTML = '';
+    if(addBtn){ addBtn.disabled = false; addBtn.textContent = '+ 사진 더 추가'; }
+    return;
+  }
+  cnt.textContent = photoCountLine();
+  var cells = [];
+  for(var i = 0; i < n; i++){
+    var p = photoList[i];
+    cells.push('<div class="photo-cell" data-qt-i="' + i + '"><img src="' + p.thumb + '" alt="' + (i + 1) + '번 사진"><span class="photo-idx">' + (i + 1) + '</span><button type="button" class="photo-del" data-qt-del="' + i + '" aria-label="' + (i + 1) + '번 사진 빼기">✕</button></div>');
+  }
+  if(photoBusy) cells.push('<div class="photo-cell photo-loading"><span>불러오는 중…</span></div>');
+  grid.innerHTML = cells.join('');
+  if(addBtn){
+    addBtn.disabled = (n >= PHOTO_MAX) || photoBusy;
+    addBtn.textContent = (n >= PHOTO_MAX) ? ('최대 ' + PHOTO_MAX + '장 담김') : '+ 사진 더 추가';
+  }
 }
 function updatePhotoUI(){
   var grid = $('#photoGrid'), note = $('#photoNote'), hint = $('#photoHint'), clr = $('#btnPhotoClear');
   if(!grid) return;
   var n = photoList.length;
   if(clr) clr.hidden = (n === 0);
-  if(n === 0 && !photoBusy){ grid.hidden = true; grid.innerHTML = ''; if(note){ note.hidden = true; note.textContent = ''; } if(hint) hint.textContent = '고른 순서대로 영상에 나와요. 사진은 기기 밖으로 나가지 않아요. · 최대 ' + PHOTO_MAX + '장'; return; }
+  if(n === 0 && !photoBusy){ grid.hidden = true; grid.innerHTML = ''; if(note){ note.hidden = true; note.textContent = ''; } if(hint) hint.textContent = '고른 순서대로 영상에 나와요. 사진은 기기 밖으로 나가지 않아요. · 최대 ' + PHOTO_MAX + '장'; updateQuickPhotoTray(); return; }
   grid.hidden = false;
   var cells = [];
   for(var i = 0; i < n; i++){
@@ -7670,6 +7750,7 @@ function updatePhotoUI(){
     note.textContent = photoBusy ? ('사진을 불러오고 있어요… (' + n + '장 담김)') : ('사진 ' + n + '장 · 1장당 ' + slotSec.toFixed(1) + '초 · 본편 약 ' + estBody.toFixed(1) + '초 (인트로·엔딩 포함 약 ' + (estBody + 2.6).toFixed(1) + '초)');
   }
   if(hint) hint.textContent = (n >= PHOTO_MAX) ? ('최대 ' + PHOTO_MAX + '장을 모두 담았어요.') : ('사진을 더 고르면 뒤에 이어 붙어요 · 최대 ' + PHOTO_MAX + '장');
+  updateQuickPhotoTray();
 }
 function removePhotoAt(i){
   if(photoBusy){ toast('사진을 불러오는 중에는 바꿀 수 없어요.'); return; }
@@ -8093,7 +8174,7 @@ function bindV4Events(){
   var qg = $('#btnQuickGallery'); if(qg) qg.addEventListener('click', quickGallery);
   var qph = $('#btnQuickPhotos'); if(qph) qph.addEventListener('click', function(){
     if(renderState.busy){ toast('영상은 만드는 중에는 바꿀 수 없어요.'); return; }
-    var inp = $('#filePhotos'); if(inp){ try{ inp.click(); }catch(e){} }
+    var inp = $('#photoFileInput'); if(inp){ try{ inp.click(); }catch(e){} }
   });
   var qm = $('#btnQuickMode'); if(qm) qm.addEventListener('click', function(){ var p = $('#quickModePanel'); openQuickModePanel(p.hidden); });
   var qs = $('#btnQuickSend'); if(qs) qs.addEventListener('click', quickSend);
@@ -8724,8 +8805,8 @@ function bindEvents(){
   var camFlipBtn = $('#camFlip'); if(camFlipBtn) camFlipBtn.addEventListener('click', camFlip);
   var camRecBtn = $('#camRec'); if(camRecBtn) camRecBtn.addEventListener('click', function(){ if(cam.recording) camStopRec(false); else camStartRec(); });
   var camGalBtn = $('#camFallbackGallery'); if(camGalBtn) camGalBtn.addEventListener('click', function(){ camOpenGallery(cam.slot || 'single'); });
-  /* v4.3 · 사진으로 영상 만들기 */
-  var fp = $('#filePhotos');
+  /* v4.3.1 · 사진으로 영상 만들기 (한 장씩 골라도 누적 · 바로 보이는 트레이) */
+  var fp = $('#photoFileInput');
   if(fp) fp.addEventListener('change', function(){
     var fl = fp.files; var arr = fl ? Array.prototype.slice.call(fl) : [];
     try{ fp.value = ''; }catch(e){}
@@ -8744,6 +8825,27 @@ function bindEvents(){
     if(!t) return;
     if(renderState.busy){ toast('영상은 만드는 중에는 바꿀 수 없어요.'); return; }
     removePhotoAt(Number(t.getAttribute('data-photo-del')));
+  });
+  /* v4.3.1: 보라색 버튼 아래 라이브 트레이 */
+  var qpa = $('#qtAddMore');
+  if(qpa) qpa.addEventListener('click', function(){
+    if(renderState.busy){ toast('영상은 만드는 중에는 바꿀 수 없어요.'); return; }
+    if(photoBusy){ toast('사진을 불러오고 있어요. 조금만 기다려 주세요.'); return; }
+    var inp = $('#photoFileInput'); if(inp){ try{ inp.click(); }catch(e){} }
+  });
+  var qpc = $('#qtClearAll');
+  if(qpc) qpc.addEventListener('click', function(){
+    if(renderState.busy){ toast('영상은 만드는 중에는 바꿀 수 없어요.'); return; }
+    if(!photoList.length) return;
+    clearPhotoList(false);
+    toast('담아 둔 사진을 모두 비웠어요.', 2400);
+  });
+  var qtg = $('#qtGrid');
+  if(qtg) qtg.addEventListener('click', function(ev){
+    var t = ev.target.closest ? ev.target.closest('[data-qt-del]') : null;
+    if(!t) return;
+    if(renderState.busy){ toast('영상은 만드는 중에는 바꿀 수 없어요.'); return; }
+    removePhotoAt(Number(t.getAttribute('data-qt-del')));
   });
   /* 카톡 문구 상자를 누르면 글 전체가 선택된다 (길게 눌러 복사하기 쉽게) */
   var copyPre = $('#copyPreview'); if(copyPre) copyPre.addEventListener('click', function(){ selectCopyText(); });
@@ -8950,6 +9052,19 @@ function init(){
   bindV3Events();
   bindV4Events();
   syncQualityUI();
+  /* v4.3.1 · 사진 입력은 항상 여러 장(multiple), capture 속성은 절대 두지 않는다 + 인앱 WebView 안내 1줄 */
+  try{
+    var phi = $('#photoFileInput');
+    if(phi){ phi.removeAttribute('capture'); phi.setAttribute('multiple', ''); }
+    var qphH = $('#quickPhotoHint');
+    if(qphH){
+      var wvNow = isInAppWebView();
+      qphH.setAttribute('data-webview', wvNow ? 'true' : 'false');
+      qphH.textContent = wvNow
+        ? '한 장씩만 골라지면 오른쪽 위 ⋮ → ‘크롬에서 열기’ (또는 눌러서 계속 이어 붙이기)'
+        : '여러 장이면 한 번에 담겨요 · 한 장씩 골라도 계속 이어 붙어요';
+    }
+  }catch(e){}
   var cn0 = $('#inpContestName'), ct0 = $('#inpContestTeam'), cs0 = $('#inpContestScore');
   if(cn0) cn0.value = state.contestName || '';
   if(ct0) ct0.value = state.contestTeam || '';
@@ -9009,6 +9124,13 @@ function init(){
   window.__dg.clearPhotoList = clearPhotoList;
   window.__dg.photoSig = photoSig;
   window.__dg.isPhotoMode = isPhotoMode;
+  window.__dg.isInAppWebView = isInAppWebView;
+  window.__dg.photoInputInfo = function(){ var i = $('#photoFileInput'); return i ? { id: i.id, accept: i.accept, multiple: !!i.multiple, capture: i.hasAttribute('capture') } : null; };
+  window.__dg.quickPhotoTrayInfo = function(){
+    var tray = $('#quickPhotoTray'), cnt = $('#qtCount'), grid = $('#qtGrid');
+    return { hidden: !tray || tray.hidden, countText: cnt ? cnt.textContent : '', thumbs: grid ? grid.querySelectorAll('.photo-cell img').length : 0,
+      previewCaption: (function(){ var c = $('#stageCaption'); return c ? c.textContent : ''; })() };
+  };
   window.__dg.v4 = { V4: V4, V42: V42, setV4Mode: setV4Mode, effectiveMode: effectiveMode, curMode: curMode, normModeKey: normModeKey, setPromoMode: setPromoMode, migrateLegacyState: migrateLegacyState, computePlan: computePlan, quickCaptureSlot: quickCaptureSlot, quickSend: quickSend, syncQualityUI: syncQualityUI, syncV4ModeUI: syncV4ModeUI, openQuickModePanel: openQuickModePanel, renderKey: renderKey, isResultFresh: isResultFresh, selectStudentQuick: selectStudentQuick, getResultDirty: function(){ return resultDirty; }, setCustomLine: setCustomLine, setQuickName: setQuickName, syncQuickUI: syncQuickUI, promoLineClean: promoLineClean, customLineHasName: customLineHasName, snapshot: snapshot, staleGuard: staleGuard, buildKakaoText: buildKakaoText, buildPromoText: buildPromoText };
   window.__dg.v3 = { setStyle: setStyle, drawFrame: drawFrame, refreshPreview: drawPreview, setMusicTrack: setMusicTrack, computePlan: computePlan, runHighlightScan: runHighlightScan, queueHighlightScan: queueHighlightScan, toggleMusicPreview: toggleMusicPreview, stopMusicPreview: stopMusicPreview, buildPromoText: buildPromoText, saveGrowthCard: saveGrowthCard, drawGrowthCard: drawGrowthCard, captureShotForCard: captureShotForCard, scanDurFor: scanDurFor, updateHlUI: updateHlUI, syncMusicUI: syncMusicUI, syncStyleUI: syncStyleUI, MUSIC_TRACKS: MUSIC_TRACKS, STYLES: STYLES };
 }
