@@ -2,7 +2,7 @@
    - 화면(index.html)은 네트워크 먼저, 안 되면 캐시
    - 그림·아이콘은 캐시 먼저, 없으면 네트워크
    - 영상 만들기·녹화는 전부 기기 안에서 하므로 여기서 다루지 않는다 */
-var CACHE = 'jeju-olle-growth-v5-1';
+var CACHE = 'jeju-olle-growth-v5-2';
 var CORE = [
   './', './index.html', './manifest.webmanifest',
   './assets/intro.jpg', './assets/ending.jpg', './assets/dojang.jpg',
@@ -25,7 +25,7 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+      return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf('jeju-olle-growth-') === 0; })
         .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
